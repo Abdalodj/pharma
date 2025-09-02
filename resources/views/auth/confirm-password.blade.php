@@ -1,27 +1,67 @@
-<x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('This is a secure area of the application. Please confirm your password before continuing.') }}
-    </div>
+<x-auth-clean title="Confirmer le mot de passe">
+    <h4 class="auth-title">Zone sécurisée 🔐</h4>
+    <p class="auth-subtitle">Cette zone de l'application est sécurisée. Veuillez confirmer votre mot de passe avant de continuer.</p>
 
     <form method="POST" action="{{ route('password.confirm') }}">
         @csrf
 
         <!-- Password -->
-        <div>
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+        <div class="mb-3 form-password-toggle">
+            <label class="form-label" for="password">Mot de passe</label>
+            <div class="input-group">
+                <input type="password"
+                       id="password"
+                       name="password"
+                       class="form-control @error('password') is-invalid @enderror"
+                       placeholder="············"
+                       required
+                       autofocus />
+                <span class="input-group-text cursor-pointer">
+                    <i class="bx bx-hide"></i>
+                </span>
+            </div>
+            @error('password')
+                <div class="form-text text-danger">{{ $message }}</div>
+            @enderror
         </div>
 
-        <div class="flex justify-end mt-4">
-            <x-primary-button>
-                {{ __('Confirm') }}
-            </x-primary-button>
+        <!-- Submit Button -->
+        <div class="mb-4">
+            <button type="submit" class="btn btn-primary d-grid w-100">
+                Confirmer
+            </button>
         </div>
     </form>
-</x-guest-layout>
+
+    <p class="text-center">
+        <a href="{{ url()->previous() }}" class="text-primary text-decoration-none fw-medium">
+            <i class="bx bx-chevron-left scaleX-n1-rtl bx-sm"></i>
+            Retour
+        </a>
+    </p>
+
+    @push('scripts')
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Password toggle functionality
+            const passwordToggles = document.querySelectorAll('.form-password-toggle .input-group-text');
+            passwordToggles.forEach(toggle => {
+                toggle.addEventListener('click', function() {
+                    const input = this.closest('.form-password-toggle').querySelector('input');
+                    const icon = this.querySelector('i');
+
+                    if (input.type === 'password') {
+                        input.type = 'text';
+                        icon.classList.remove('bx-hide');
+                        icon.classList.add('bx-show');
+                    } else {
+                        input.type = 'password';
+                        icon.classList.remove('bx-show');
+                        icon.classList.add('bx-hide');
+                    }
+                });
+            });
+        });
+    </script>
+    @endpush
+</x-auth-clean>

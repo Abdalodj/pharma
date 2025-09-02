@@ -1,4 +1,7 @@
-<x-guest-layout>
+<x-auth-clean title="Réinitialisation du mot de passe">
+    <h4 class="auth-title">Nouveau mot de passe 🔐</h4>
+    <p class="auth-subtitle">Choisissez un nouveau mot de passe sécurisé pour votre compte</p>
+
     <form method="POST" action="{{ route('password.store') }}">
         @csrf
 
@@ -6,34 +9,96 @@
         <input type="hidden" name="token" value="{{ $request->route('token') }}">
 
         <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email', $request->email)" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+        <div class="mb-3">
+            <label class="form-label" for="email">Email</label>
+            <input type="email"
+                   id="email"
+                   name="email"
+                   class="form-control @error('email') is-invalid @enderror"
+                   placeholder="Votre email"
+                   value="{{ old('email', $request->email) }}"
+                   required
+                   autofocus />
+            @error('email')
+                <div class="form-text text-danger">{{ $message }}</div>
+            @enderror
         </div>
 
         <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-            <x-text-input id="password" class="block mt-1 w-full" type="password" name="password" required autocomplete="new-password" />
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+        <div class="mb-3 form-password-toggle">
+            <label class="form-label" for="password">Nouveau mot de passe</label>
+            <div class="input-group">
+                <input type="password"
+                       id="password"
+                       name="password"
+                       class="form-control @error('password') is-invalid @enderror"
+                       placeholder="············"
+                       required />
+                <span class="input-group-text cursor-pointer">
+                    <i class="bx bx-hide"></i>
+                </span>
+            </div>
+            @error('password')
+                <div class="form-text text-danger">{{ $message }}</div>
+            @enderror
         </div>
 
         <!-- Confirm Password -->
-        <div class="mt-4">
-            <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
-
-            <x-text-input id="password_confirmation" class="block mt-1 w-full"
-                                type="password"
-                                name="password_confirmation" required autocomplete="new-password" />
-
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
+        <div class="mb-3 form-password-toggle">
+            <label class="form-label" for="password_confirmation">Confirmer le mot de passe</label>
+            <div class="input-group">
+                <input type="password"
+                       id="password_confirmation"
+                       name="password_confirmation"
+                       class="form-control @error('password_confirmation') is-invalid @enderror"
+                       placeholder="············"
+                       required />
+                <span class="input-group-text cursor-pointer">
+                    <i class="bx bx-hide"></i>
+                </span>
+            </div>
+            @error('password_confirmation')
+                <div class="form-text text-danger">{{ $message }}</div>
+            @enderror
         </div>
 
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
-                {{ __('Reset Password') }}
-            </x-primary-button>
+        <!-- Submit Button -->
+        <div class="mb-4">
+            <button type="submit" class="btn btn-primary d-grid w-100">
+                Réinitialiser le mot de passe
+            </button>
         </div>
     </form>
-</x-guest-layout>
+
+    <p class="text-center">
+        <a href="{{ route('login') }}" class="text-primary text-decoration-none fw-medium">
+            <i class="bx bx-chevron-left scaleX-n1-rtl bx-sm"></i>
+            Retour à la connexion
+        </a>
+    </p>
+
+    @push('scripts')
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Password toggle functionality
+            const passwordToggles = document.querySelectorAll('.form-password-toggle .input-group-text');
+            passwordToggles.forEach(toggle => {
+                toggle.addEventListener('click', function() {
+                    const input = this.closest('.form-password-toggle').querySelector('input');
+                    const icon = this.querySelector('i');
+
+                    if (input.type === 'password') {
+                        input.type = 'text';
+                        icon.classList.remove('bx-hide');
+                        icon.classList.add('bx-show');
+                    } else {
+                        input.type = 'password';
+                        icon.classList.remove('bx-show');
+                        icon.classList.add('bx-hide');
+                    }
+                });
+            });
+        });
+    </script>
+    @endpush
+</x-auth-clean>

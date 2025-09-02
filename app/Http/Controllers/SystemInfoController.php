@@ -43,7 +43,7 @@ class SystemInfoController extends Controller
         try {
             // Test de la base de données
             DB::connection()->getPdo();
-            
+
             return response()->json([
                 'status' => 'healthy',
                 'timestamp' => now()->toISOString(),
@@ -130,12 +130,12 @@ class SystemInfoController extends Controller
         // la date de démarrage du serveur ou de l'application
         $startTime = strtotime('2025-09-02 20:00:00');
         $uptime = time() - $startTime;
-        
+
         $days = floor($uptime / 86400);
         $hours = floor(($uptime % 86400) / 3600);
         $minutes = floor(($uptime % 3600) / 60);
         $seconds = $uptime % 60;
-        
+
         if ($days > 0) {
             return sprintf('%dd %02d:%02d:%02d', $days, $hours, $minutes, $seconds);
         } else {
@@ -149,11 +149,11 @@ class SystemInfoController extends Controller
     private function formatBytes($bytes, $precision = 2)
     {
         $units = array('B', 'KB', 'MB', 'GB', 'TB');
-        
+
         for ($i = 0; $bytes > 1024 && $i < count($units) - 1; $i++) {
             $bytes /= 1024;
         }
-        
+
         return round($bytes, $precision) . ' ' . $units[$i];
     }
 }

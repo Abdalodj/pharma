@@ -38,7 +38,7 @@
             </div>
         </div>
     </div>
-    
+
     <!-- Barre d'informations système (masquée par défaut) -->
     <div class="system-info-bar bg-light border-top py-1 d-none" id="system-info">
         <div class="container-xxl">
@@ -117,7 +117,7 @@
         display: block;
         margin: 0.25rem 0 !important;
     }
-    
+
     .system-info-bar .row > div {
         margin-bottom: 0.5rem;
     }
@@ -139,7 +139,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const statusElement = document.getElementById('footer-status');
     const systemInfo = document.getElementById('system-info');
     const uptimeElement = document.getElementById('uptime');
-    
+
     // Toggle system info au clic sur le statut
     if (statusElement && systemInfo) {
         statusElement.addEventListener('click', function(e) {
@@ -147,7 +147,7 @@ document.addEventListener('DOMContentLoaded', function() {
             systemInfo.classList.toggle('d-none');
         });
     }
-    
+
     // Vérification périodique du statut de connexion
     function checkConnectionStatus() {
         fetch('/api/health-check', {
@@ -167,13 +167,13 @@ document.addEventListener('DOMContentLoaded', function() {
             updateStatus(false);
         });
     }
-    
+
     function updateStatus(isOnline) {
         if (!statusElement) return;
-        
+
         const icon = statusElement.querySelector('i');
         const text = statusElement.querySelector('.status-text');
-        
+
         if (isOnline) {
             icon.className = 'bx bx-wifi text-success me-1';
             text.textContent = 'En ligne';
@@ -184,33 +184,33 @@ document.addEventListener('DOMContentLoaded', function() {
             statusElement.title = 'Système hors ligne';
         }
     }
-    
+
     // Mise à jour de l'uptime toutes les secondes
     function updateUptime() {
         if (uptimeElement) {
             const startTime = new Date('2025-09-02T20:00:00Z').getTime();
             const now = new Date().getTime();
             const diff = Math.floor((now - startTime) / 1000);
-            
+
             const hours = Math.floor(diff / 3600);
             const minutes = Math.floor((diff % 3600) / 60);
             const seconds = diff % 60;
-            
-            uptimeElement.textContent = 
+
+            uptimeElement.textContent =
                 String(hours).padStart(2, '0') + ':' +
                 String(minutes).padStart(2, '0') + ':' +
                 String(seconds).padStart(2, '0');
         }
     }
-    
+
     // Vérifier le statut au chargement et toutes les 30 secondes
     checkConnectionStatus();
     setInterval(checkConnectionStatus, 30000);
-    
+
     // Mettre à jour l'uptime toutes les secondes
     updateUptime();
     setInterval(updateUptime, 1000);
-    
+
     // Raccourci clavier pour afficher/masquer les infos système
     document.addEventListener('keydown', function(e) {
         if (e.ctrlKey && e.shiftKey && e.key === 'I') {
