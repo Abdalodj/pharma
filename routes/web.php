@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\SearchController;
+use App\Http\Controllers\NotificationController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuditController;
 use App\Http\Controllers\ReportController;
@@ -128,7 +130,8 @@ Route::middleware(['auth', 'role:assistant,gerante'])->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
+    Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
@@ -222,7 +225,12 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-// Routes d'aide
+    // API Routes pour fonctionnalités AJAX
+    Route::get('/api/search', [App\Http\Controllers\SearchController::class, 'globalSearch'])->name('api.search');
+    Route::get('/api/notifications', [App\Http\Controllers\NotificationController::class, 'index'])->name('api.notifications');
+    Route::post('/api/notifications/{id}/read', [App\Http\Controllers\NotificationController::class, 'markAsRead'])->name('api.notifications.read');
+
+    // Routes Help système
 Route::middleware(['auth'])->prefix('help')->name('help.')->group(function () {
     Route::get('/', [App\Http\Controllers\HelpController::class, 'index'])->name('index');
     Route::get('/contact', [App\Http\Controllers\HelpController::class, 'contact'])->name('contact');
