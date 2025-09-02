@@ -35,19 +35,19 @@
                         </a>
                     </li>
                     <li>
-                        <a class="dropdown-item" href="{{ route('medicaments.create') }}">
-                            <span class="align-middle"><i class="bx bx-capsule me-2"></i>Ajouter médicament</span>
+                        <a class="dropdown-item" href="{{ route('produits.create') }}">
+                            <span class="align-middle"><i class="bx bx-capsule me-2"></i>Ajouter produit</span>
                         </a>
                     </li>
                     <li>
-                        <a class="dropdown-item" href="{{ route('stock.reception.create') }}">
+                        <a class="dropdown-item" href="{{ route('receptions.create') }}">
                             <span class="align-middle"><i class="bx bx-package me-2"></i>Réception stock</span>
                         </a>
                     </li>
                     <li><hr class="dropdown-divider"></li>
                     <li>
-                        <a class="dropdown-item" href="{{ route('fournisseurs.commandes.create') }}">
-                            <span class="align-middle"><i class="bx bx-building me-2"></i>Nouvelle commande</span>
+                        <a class="dropdown-item" href="{{ route('fournisseurs.create') }}">
+                            <span class="align-middle"><i class="bx bx-building me-2"></i>Nouveau fournisseur</span>
                         </a>
                     </li>
                 </ul>
@@ -108,7 +108,7 @@
                         @endforeach
                         <li><hr class="dropdown-divider"></li>
                         <li>
-                            <a class="dropdown-item text-center" href="{{ route('notifications.index') }}">
+                            <a class="dropdown-item text-center" href="{{ route('alertes.index') }}">
                                 Voir toutes les notifications
                             </a>
                         </li>
@@ -169,16 +169,16 @@
                         </a>
                     </li>
                     <li>
-                        <a class="dropdown-item" href="{{ route('settings.index') }}">
+                        <a class="dropdown-item" href="{{ route('parametres.index') }}">
                             <i class="bx bx-cog me-2"></i>
                             <span class="align-middle">Paramètres</span>
                         </a>
                     </li>
                     <li>
-                        <a class="dropdown-item" href="{{ route('notifications.index') }}">
+                        <a class="dropdown-item" href="{{ route('alertes.index') }}">
                             <span class="d-flex align-items-center align-middle">
                                 <i class="flex-shrink-0 bx bx-bell me-2"></i>
-                                <span class="flex-grow-1 align-middle">Notifications</span>
+                                <span class="flex-grow-1 align-middle">Alertes</span>
                                 @if(isset($notifications_count) && $notifications_count > 0)
                                 <span class="flex-shrink-0 badge badge-center rounded-pill bg-danger">{{ $notifications_count }}</span>
                                 @endif

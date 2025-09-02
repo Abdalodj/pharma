@@ -60,56 +60,51 @@
             <span class="menu-header-text">Inventaire</span>
         </li>
         
-        <li class="menu-item {{ request()->is('medicaments*') ? 'active open' : '' }}">
+        <li class="menu-item {{ request()->is('produits*') ? 'active open' : '' }}">
             <a href="javascript:void(0);" class="menu-link menu-toggle">
                 <i class="menu-icon tf-icons bx bx-capsule"></i>
-                <div data-i18n="Layouts">Médicaments</div>
+                <div data-i18n="Layouts">Produits</div>
             </a>
 
             <ul class="menu-sub">
-                <li class="menu-item {{ request()->routeIs('medicaments.index') ? 'active' : '' }}">
-                    <a href="{{ route('medicaments.index') }}" class="menu-link">
-                        <div data-i18n="Without menu">Liste des médicaments</div>
+                <li class="menu-item {{ request()->routeIs('produits.index') ? 'active' : '' }}">
+                    <a href="{{ route('produits.index') }}" class="menu-link">
+                        <div data-i18n="Without menu">Liste des produits</div>
                     </a>
                 </li>
-                <li class="menu-item {{ request()->routeIs('medicaments.create') ? 'active' : '' }}">
-                    <a href="{{ route('medicaments.create') }}" class="menu-link">
-                        <div data-i18n="Without navbar">Ajouter un médicament</div>
+                <li class="menu-item {{ request()->routeIs('produits.create') ? 'active' : '' }}">
+                    <a href="{{ route('produits.create') }}" class="menu-link">
+                        <div data-i18n="Without navbar">Ajouter un produit</div>
                     </a>
                 </li>
-                <li class="menu-item {{ request()->routeIs('medicaments.categories*') ? 'active' : '' }}">
-                    <a href="{{ route('medicaments.categories.index') }}" class="menu-link">
-                        <div data-i18n="Container">Catégories</div>
+                <li class="menu-item {{ request()->routeIs('lots.index') ? 'active' : '' }}">
+                    <a href="{{ route('lots.index') }}" class="menu-link">
+                        <div data-i18n="Container">Gestion des lots</div>
                     </a>
                 </li>
             </ul>
         </li>
 
         <!-- Gestion du stock -->
-        <li class="menu-item {{ request()->is('stock*') ? 'active open' : '' }}">
+        <li class="menu-item {{ request()->is('mouvements*') || request()->is('receptions*') ? 'active open' : '' }}">
             <a href="javascript:void(0);" class="menu-link menu-toggle">
                 <i class="menu-icon tf-icons bx bx-package"></i>
                 <div data-i18n="Account Settings">Gestion du stock</div>
             </a>
             <ul class="menu-sub">
-                <li class="menu-item {{ request()->routeIs('stock.index') ? 'active' : '' }}">
-                    <a href="{{ route('stock.index') }}" class="menu-link">
-                        <div data-i18n="Account">Vue d'ensemble</div>
-                    </a>
-                </li>
-                <li class="menu-item {{ request()->routeIs('stock.mouvements*') ? 'active' : '' }}">
-                    <a href="{{ route('stock.mouvements.index') }}" class="menu-link">
+                <li class="menu-item {{ request()->routeIs('mouvements.index') ? 'active' : '' }}">
+                    <a href="{{ route('mouvements.index') }}" class="menu-link">
                         <div data-i18n="Notifications">Mouvements</div>
                     </a>
                 </li>
-                <li class="menu-item {{ request()->routeIs('stock.inventaire*') ? 'active' : '' }}">
-                    <a href="{{ route('stock.inventaire.index') }}" class="menu-link">
-                        <div data-i18n="Connections">Inventaire</div>
+                <li class="menu-item {{ request()->routeIs('receptions.index') ? 'active' : '' }}">
+                    <a href="{{ route('receptions.index') }}" class="menu-link">
+                        <div data-i18n="Connections">Réception</div>
                     </a>
                 </li>
-                <li class="menu-item {{ request()->routeIs('stock.reception*') ? 'active' : '' }}">
-                    <a href="{{ route('stock.reception.index') }}" class="menu-link">
-                        <div data-i18n="Connections">Réception</div>
+                <li class="menu-item {{ request()->routeIs('receptions.create') ? 'active' : '' }}">
+                    <a href="{{ route('receptions.create') }}" class="menu-link">
+                        <div data-i18n="Connections">Nouvelle réception</div>
                     </a>
                 </li>
             </ul>
@@ -136,16 +131,6 @@
                         <div data-i18n="Basic">Historique des ventes</div>
                     </a>
                 </li>
-                <li class="menu-item {{ request()->routeIs('ventes.retours*') ? 'active' : '' }}">
-                    <a href="{{ route('ventes.retours.index') }}" class="menu-link">
-                        <div data-i18n="Basic">Retours</div>
-                    </a>
-                </li>
-                <li class="menu-item {{ request()->routeIs('ventes.factures*') ? 'active' : '' }}">
-                    <a href="{{ route('ventes.factures.index') }}" class="menu-link">
-                        <div data-i18n="Basic">Factures</div>
-                    </a>
-                </li>
             </ul>
         </li>
 
@@ -161,9 +146,9 @@
                         <div data-i18n="Error">Liste des fournisseurs</div>
                     </a>
                 </li>
-                <li class="menu-item {{ request()->routeIs('fournisseurs.commandes*') ? 'active' : '' }}">
-                    <a href="{{ route('fournisseurs.commandes.index') }}" class="menu-link">
-                        <div data-i18n="Under Maintenance">Commandes</div>
+                <li class="menu-item {{ request()->routeIs('fournisseurs.create') ? 'active' : '' }}">
+                    <a href="{{ route('fournisseurs.create') }}" class="menu-link">
+                        <div data-i18n="Under Maintenance">Ajouter fournisseur</div>
                     </a>
                 </li>
             </ul>
@@ -174,30 +159,35 @@
             <span class="menu-header-text">Analyses</span>
         </li>
         
-        <li class="menu-item {{ request()->is('rapports*') ? 'active open' : '' }}">
+        <li class="menu-item {{ request()->is('reports*') || request()->is('perimes*') || request()->is('bordereaux*') ? 'active open' : '' }}">
             <a href="javascript:void(0);" class="menu-link menu-toggle">
                 <i class="menu-icon tf-icons bx bx-bar-chart-alt-2"></i>
                 <div data-i18n="User interface">Rapports</div>
             </a>
             <ul class="menu-sub">
-                <li class="menu-item {{ request()->routeIs('rapports.financiers*') ? 'active' : '' }}">
-                    <a href="{{ route('rapports.financiers') }}" class="menu-link">
-                        <div data-i18n="Accordion">Rapports financiers</div>
+                <li class="menu-item {{ request()->routeIs('reports.index') ? 'active' : '' }}">
+                    <a href="{{ route('reports.index') }}" class="menu-link">
+                        <div data-i18n="Accordion">Index des rapports</div>
                     </a>
                 </li>
-                <li class="menu-item {{ request()->routeIs('rapports.stock*') ? 'active' : '' }}">
-                    <a href="{{ route('rapports.stock') }}" class="menu-link">
-                        <div data-i18n="Alerts">Rapports de stock</div>
+                <li class="menu-item {{ request()->routeIs('reports.stock') ? 'active' : '' }}">
+                    <a href="{{ route('reports.stock') }}" class="menu-link">
+                        <div data-i18n="Alerts">Rapport de stock</div>
                     </a>
                 </li>
-                <li class="menu-item {{ request()->routeIs('rapports.ventes*') ? 'active' : '' }}">
-                    <a href="{{ route('rapports.ventes') }}" class="menu-link">
-                        <div data-i18n="Badges">Rapports de ventes</div>
+                <li class="menu-item {{ request()->routeIs('reports.financier') ? 'active' : '' }}">
+                    <a href="{{ route('reports.financier') }}" class="menu-link">
+                        <div data-i18n="Badges">Rapport financier</div>
                     </a>
                 </li>
-                <li class="menu-item {{ request()->routeIs('rapports.reglementaires*') ? 'active' : '' }}">
-                    <a href="{{ route('rapports.reglementaires') }}" class="menu-link">
-                        <div data-i18n="Buttons">Rapports réglementaires</div>
+                <li class="menu-item {{ request()->routeIs('perimes.index') ? 'active' : '' }}">
+                    <a href="{{ route('perimes.index') }}" class="menu-link">
+                        <div data-i18n="Buttons">Produits périmés</div>
+                    </a>
+                </li>
+                <li class="menu-item {{ request()->routeIs('bordereaux.index') ? 'active' : '' }}">
+                    <a href="{{ route('bordereaux.index') }}" class="menu-link">
+                        <div data-i18n="Buttons">Bordereaux</div>
                     </a>
                 </li>
             </ul>
@@ -219,30 +209,54 @@
             <span class="menu-header-text">Administration</span>
         </li>
         
-        <li class="menu-item {{ request()->is('users*') || request()->is('roles*') ? 'active open' : '' }}">
+        <li class="menu-item {{ request()->routeIs('parametres*') ? 'active' : '' }}">
+            <a href="{{ route('parametres.index') }}" class="menu-link">
+                <i class="menu-icon tf-icons bx bx-cog"></i>
+                <div data-i18n="Tables">Paramètres</div>
+            </a>
+        </li>
+
+        <li class="menu-item {{ request()->is('securite*') || request()->is('audits*') ? 'active open' : '' }}">
             <a href="javascript:void(0);" class="menu-link menu-toggle">
-                <i class="menu-icon tf-icons bx bx-user"></i>
-                <div data-i18n="Forms & Tables">Utilisateurs</div>
+                <i class="menu-icon tf-icons bx bx-shield"></i>
+                <div data-i18n="Forms & Tables">Sécurité</div>
             </a>
             <ul class="menu-sub">
-                <li class="menu-item {{ request()->routeIs('users.index') ? 'active' : '' }}">
-                    <a href="{{ route('users.index') }}" class="menu-link">
-                        <div data-i18n="Basic Inputs">Gestion des utilisateurs</div>
+                <li class="menu-item {{ request()->routeIs('securite.index') ? 'active' : '' }}">
+                    <a href="{{ route('securite.index') }}" class="menu-link">
+                        <div data-i18n="Basic Inputs">Tableau de bord</div>
                     </a>
                 </li>
-                <li class="menu-item {{ request()->routeIs('roles.index') ? 'active' : '' }}">
-                    <a href="{{ route('roles.index') }}" class="menu-link">
-                        <div data-i18n="Input groups">Rôles et permissions</div>
+                <li class="menu-item {{ request()->routeIs('securite.audit-logs') ? 'active' : '' }}">
+                    <a href="{{ route('securite.audit-logs') }}" class="menu-link">
+                        <div data-i18n="Input groups">Logs d'audit</div>
+                    </a>
+                </li>
+                <li class="menu-item {{ request()->routeIs('securite.backups') ? 'active' : '' }}">
+                    <a href="{{ route('securite.backups') }}" class="menu-link">
+                        <div data-i18n="Input groups">Sauvegardes</div>
                     </a>
                 </li>
             </ul>
         </li>
 
-        <li class="menu-item {{ request()->routeIs('settings*') ? 'active' : '' }}">
-            <a href="{{ route('settings.index') }}" class="menu-link">
-                <i class="menu-icon tf-icons bx bx-cog"></i>
-                <div data-i18n="Tables">Paramètres</div>
+        <li class="menu-item {{ request()->is('performance*') ? 'active open' : '' }}">
+            <a href="javascript:void(0);" class="menu-link menu-toggle">
+                <i class="menu-icon tf-icons bx bx-tachometer"></i>
+                <div data-i18n="Performance">Performance</div>
             </a>
+            <ul class="menu-sub">
+                <li class="menu-item {{ request()->routeIs('performance.dashboard') ? 'active' : '' }}">
+                    <a href="{{ route('performance.dashboard') }}" class="menu-link">
+                        <div data-i18n="Dashboard">Dashboard</div>
+                    </a>
+                </li>
+                <li class="menu-item {{ request()->routeIs('performance.index') ? 'active' : '' }}">
+                    <a href="{{ route('performance.index') }}" class="menu-link">
+                        <div data-i18n="System">Système</div>
+                    </a>
+                </li>
+            </ul>
         </li>
 
         <!-- Support -->
@@ -251,14 +265,14 @@
         </li>
         
         <li class="menu-item">
-            <a href="javascript:void(0);" class="menu-link">
+            <a href="#" class="menu-link">
                 <i class="menu-icon tf-icons bx bx-help-circle"></i>
                 <div data-i18n="Support">Aide</div>
             </a>
         </li>
         
         <li class="menu-item">
-            <a href="javascript:void(0);" class="menu-link">
+            <a href="#" class="menu-link">
                 <i class="menu-icon tf-icons bx bx-file"></i>
                 <div data-i18n="Documentation">Documentation</div>
             </a>
