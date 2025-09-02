@@ -237,7 +237,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const searchResults = document.getElementById('search-results');
     const searchContent = document.getElementById('search-content');
     const searchCount = document.getElementById('search-count');
-    
+
     if (globalSearch) {
         let searchTimeout;
         let isSearchOpen = false;
@@ -310,7 +310,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         let html = '';
-        
+
         // Produits
         if (data.results.produits && data.results.produits.length > 0) {
             html += '<div class="dropdown-divider"></div>';

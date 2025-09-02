@@ -18,7 +18,7 @@ class PerformanceController extends BaseController
     {
         $this->auditService = $auditService;
         $this->middleware('auth');
-        $this->middleware('role:gerente')->except(['dashboard']);
+        $this->middleware('role:gérante')->except(['dashboard']);
     }
 
     /**

@@ -16,7 +16,7 @@ class HeaderComposer
     {
         // Compter les notifications non lues
         $notifications_count = $this->getNotificationsCount();
-        
+
         // Récupérer les notifications récentes
         $recent_notifications = $this->getRecentNotifications();
 

@@ -16,7 +16,7 @@ class SearchController extends Controller
     public function globalSearch(Request $request)
     {
         $query = $request->get('q', '');
-        
+
         if (strlen($query) < 2) {
             return response()->json([
                 'query' => $query,
@@ -38,15 +38,16 @@ class SearchController extends Controller
                 ->orWhere('dci', 'LIKE', "%{$query}%")
                 ->orWhere('forme', 'LIKE', "%{$query}%")
                 ->orWhere('dosage', 'LIKE', "%{$query}%")
+                ->orWhere('code_produit', 'LIKE', "%{$query}%")
                 ->limit(5)
-                ->get(['id', 'nom', 'dci', 'forme', 'dosage', 'prix_unitaire']);
-
+                ->get(['id', 'nom', 'dci', 'forme', 'dosage', 'prix_vente']);
+                
             foreach ($produits as $produit) {
                 $results['produits'][] = [
                     'id' => $produit->id,
                     'title' => $produit->nom,
                     'subtitle' => "{$produit->dci} - {$produit->forme} {$produit->dosage}",
-                    'price' => number_format($produit->prix_unitaire, 0, ',', ' ') . ' FCFA',
+                    'price' => number_format($produit->prix_vente ?? 0, 0, ',', ' ') . ' FCFA',
                     'url' => route('produits.show', $produit->id),
                     'icon' => 'bx-capsule',
                     'type' => 'Produit'
@@ -55,16 +56,16 @@ class SearchController extends Controller
 
             // Recherche dans les fournisseurs
             $fournisseurs = Fournisseur::where('nom', 'LIKE', "%{$query}%")
-                ->orWhere('contact', 'LIKE', "%{$query}%")
+                ->orWhere('contact_principal', 'LIKE', "%{$query}%")
                 ->orWhere('adresse', 'LIKE', "%{$query}%")
                 ->limit(3)
-                ->get(['id', 'nom', 'contact', 'adresse']);
+                ->get(['id', 'nom', 'contact_principal', 'adresse']);
 
             foreach ($fournisseurs as $fournisseur) {
                 $results['fournisseurs'][] = [
                     'id' => $fournisseur->id,
                     'title' => $fournisseur->nom,
-                    'subtitle' => $fournisseur->contact,
+                    'subtitle' => $fournisseur->contact_principal,
                     'description' => $fournisseur->adresse,
                     'url' => route('fournisseurs.show', $fournisseur->id),
                     'icon' => 'bx-building',
@@ -126,6 +127,7 @@ class SearchController extends Controller
 
         } catch (\Exception $e) {
             return response()->json([
+                'err' => $e->getMessage(),
                 'query' => $query,
                 'results' => [],
                 'total' => 0,

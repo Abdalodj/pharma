@@ -18,6 +18,9 @@ class Produit extends Model implements Auditable
 
     protected $fillable = [
         'nom',
+        'dci',
+        'forme',
+        'dosage',
         'code_produit',
         'description',
         'category_id',
@@ -112,5 +115,63 @@ class Produit extends Model implements Auditable
             ->where('statut', 'valide')
             ->where('quantite_actuelle', '>', 0)
             ->orderBy('date_peremption', 'asc');
+    }
+
+    /**
+     * Obtenir le nom complet du produit avec DCI et forme
+     */
+    public function getNomCompletAttribute()
+    {
+        $nom = $this->nom;
+        
+        if ($this->dci && $this->dci !== $this->nom) {
+            $nom .= " ({$this->dci})";
+        }
+        
+        if ($this->forme) {
+            $nom .= " - {$this->forme}";
+        }
+        
+        if ($this->dosage) {
+            $nom .= " {$this->dosage}";
+        }
+        
+        return $nom;
+    }
+
+    /**
+     * Obtenir la description pharmaceutique
+     */
+    public function getDescriptionPharmaceutiqueAttribute()
+    {
+        $description = '';
+        
+        if ($this->dci) {
+            $description .= "DCI: {$this->dci}";
+        }
+        
+        if ($this->forme) {
+            $description .= $description ? " | Forme: {$this->forme}" : "Forme: {$this->forme}";
+        }
+        
+        if ($this->dosage) {
+            $description .= $description ? " | Dosage: {$this->dosage}" : "Dosage: {$this->dosage}";
+        }
+        
+        return $description ?: 'Non spécifié';
+    }
+
+    /**
+     * Scope pour rechercher par terme pharmaceutique
+     */
+    public function scopeRecherchePharmaceutique($query, $terme)
+    {
+        return $query->where(function($q) use ($terme) {
+            $q->where('nom', 'LIKE', "%{$terme}%")
+              ->orWhere('dci', 'LIKE', "%{$terme}%")
+              ->orWhere('forme', 'LIKE', "%{$terme}%")
+              ->orWhere('dosage', 'LIKE', "%{$terme}%")
+              ->orWhere('code_produit', 'LIKE', "%{$terme}%");
+        });
     }
 }

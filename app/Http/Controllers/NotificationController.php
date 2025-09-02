@@ -53,7 +53,7 @@ class NotificationController extends Controller
                     'category' => 'expiration',
                     'title' => $daysUntilExpiry <= 0 ? 'Produit expiré' : 'Expiration proche',
                     'message' => "Lot {$lot->numero_lot} - {$lot->produit->nom}",
-                    'details' => $daysUntilExpiry <= 0 
+                    'details' => $daysUntilExpiry <= 0
                         ? "Expiré depuis " . abs($daysUntilExpiry) . " jour(s)"
                         : "Expire dans {$daysUntilExpiry} jour(s)",
                     'url' => route('lots.show', $lot->id),

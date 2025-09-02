@@ -25,7 +25,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::policy(Audit::class, AuditPolicy::class);
-        
+
         // Enregistrer le ViewComposer pour le header
         View::composer('components.sneat.header', HeaderComposer::class);
     }
