@@ -159,8 +159,8 @@ Migration complète du projet de gestion de stock de pharmacie vers le template 
 - [ ] Adapter pour les métriques de pharmacie :
   - Stock total
   - Ventes du jour/mois
-  - Médicaments en rupture
-  - Médicaments expirés
+  - Produits en rupture
+  - Produits expirés
   - Alertes actives
 
 ### 5.2 Graphiques et statistiques
@@ -175,31 +175,31 @@ Migration complète du projet de gestion de stock de pharmacie vers le template 
 ### 5.3 Tableaux de bord
 
 - [ ] Widget des dernières ventes
-- [ ] Widget des médicaments à réapprovisionner
+- [ ] Widget des produits à réapprovisionner
 - [ ] Widget des expiration prochaines
 - [ ] Calendrier des actions à effectuer
 
 ---
 
-## Phase 6 : Gestion des médicaments
+## Phase 6 : Gestion des produits
 
-### 6.1 Liste des médicaments
+### 6.1 Liste des produits
 
-- [ ] Adapter `resources/views/medicaments/index.blade.php`
+- [ ] Adapter `resources/views/produits/index.blade.php`
 - [ ] Utiliser les DataTables de Sneat
 - [ ] Intégrer la recherche et filtres avancés
 - [ ] Actions en lot (modifier, supprimer)
 
 ### 6.2 Formulaire d'ajout/modification
 
-- [ ] Adapter `resources/views/medicaments/create.blade.php`
-- [ ] Adapter `resources/views/medicaments/edit.blade.php`
+- [ ] Adapter `resources/views/produits/create.blade.php`
+- [ ] Adapter `resources/views/produits/edit.blade.php`
 - [ ] Utiliser les composants de formulaire Sneat
 - [ ] Validation côté client avec les styles Sneat
 
-### 6.3 Détails d'un médicament
+### 6.3 Détails d'un produit
 
-- [ ] Créer `resources/views/medicaments/show.blade.php`
+- [ ] Créer `resources/views/produits/show.blade.php`
 - [ ] Affichage des informations complètes
 - [ ] Historique des mouvements
 - [ ] Graphique de rotation
@@ -234,7 +234,7 @@ Migration complète du projet de gestion de stock de pharmacie vers le template 
 ### 8.1 Interface de vente
 
 - [ ] Créer une interface de caisse moderne
-- [ ] Recherche rapide de médicaments
+- [ ] Recherche rapide de produits
 - [ ] Panier dynamique
 - [ ] Calcul automatique des prix
 
@@ -279,7 +279,7 @@ Migration complète du projet de gestion de stock de pharmacie vers le template 
 
 ### 10.3 Rapports réglementaires
 
-- [ ] Médicaments stupéfiants
+- [ ] Produits stupéfiants
 - [ ] Traçabilité
 - [ ] Audit trail
 
