@@ -1,103 +1,333 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Dashboard') }}
-        </h2>
-    </x-slot>
+@extends('layouts.sneat')
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 text-gray-900 space-y-8">
+@section('title', 'Tableau de bord - PharmaStock')
 
-                    <!-- Section des Alertes -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <!-- Alerte de Stock Faible -->
-                        <div class="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-700 p-4 rounded-lg shadow">
-                            <h4 class="font-bold text-lg mb-2">Alerte de Stock Faible</h4>
-                            @if($produitsEnAlerteDeStock->isNotEmpty())
-                                <ul class="list-disc pl-5 space-y-1 text-sm">
-                                    @foreach($produitsEnAlerteDeStock as $produit)
-                                        <li>
-                                            <a href="{{ route('produits.show', $produit) }}" class="hover:underline font-semibold">{{ $produit->nom }}</a>:
-                                            <span class="font-bold">{{ $produit->stock_actuel ?? 'N/A' }}</span> restant(s) (seuil: {{ $produit->seuil_minimum }}).
-                                        </li>
-                                    @endforeach
-                                </ul>
-                            @else
-                                <p class="text-sm text-gray-600">Aucun produit en alerte de stock.</p>
-                            @endif
+@push('styles')
+<style>
+.stats-card {
+    transition: transform 0.2s ease;
+}
+
+.stats-card:hover {
+    transform: translateY(-2px);
+}
+
+.alert-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    min-width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    font-size: 0.75rem;
+}
+
+.chart-container {
+    position: relative;
+    height: 300px;
+}
+
+.recent-activity {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.activity-item {
+    border-left: 3px solid var(--bs-primary);
+    padding-left: 1rem;
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--bs-border-color);
+}
+
+.activity-item:last-child {
+    border-bottom: none;
+}
+</style>
+@endpush
+
+@section('content')
+<div class="container-xxl flex-grow-1 container-p-y">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h2 class="card-title text-white mb-2">
+                                <i class="bx bx-home-circle me-2"></i>
+                                Bonjour, {{ Auth::user()->name }} !
+                            </h2>
+                            <p class="mb-0 opacity-75">
+                                Voici un aperçu de l'activité de votre pharmacie aujourd'hui.
+                            </p>
                         </div>
-
-                        <!-- Alerte de Péremption -->
-                        <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 rounded-lg shadow">
-                            <h4 class="font-bold text-lg mb-2">Alerte de Péremption Proche</h4>
-                            @if($lotsEnAlerteDePeremption->isNotEmpty())
-                                <ul class="list-disc pl-5 space-y-1 text-sm">
-                                    @foreach($lotsEnAlerteDePeremption as $lot)
-                                        <li>
-                                            Lot <a href="{{ route('lots.show', $lot) }}" class="hover:underline font-semibold">#{{ $lot->numero_lot }}</a> ({{ $lot->produit->nom }}) expire le
-                                            <span class="font-bold">{{ \Carbon\Carbon::parse($lot->date_peremption)->format('d/m/Y') }}</span>.
-                                        </li>
-                                    @endforeach
-                                </ul>
-                            @else
-                                <p class="text-sm text-gray-600">Aucun lot n'approche de sa date d'expiration.</p>
-                            @endif
-                        </div>
-                    </div>
-
-                    <!-- Section des Statistiques -->
-                    <div>
-                        <h3 class="text-lg font-semibold border-b pb-2 mb-4">Statistiques Générales</h3>
-                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                            @foreach($stats as $key => $value)
-                                <div class="bg-white p-4 rounded-lg shadow text-center">
-                                    @if($key === 'valeur_stock')
-                                        <p class="text-2xl font-bold">{{ number_format($value, 0, ',', ' ') }} <span class="text-lg">FCFA</span></p>
-                                    @else
-                                        <p class="text-2xl font-bold">{{ $value }}</p>
-                                    @endif
-                                    <p class="text-gray-500 capitalize">{{ str_replace('_', ' ', $key) }}</p>
-                                </div>
-                            @endforeach
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Section Activité Récente -->
-                <div class="mt-8 bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                    <div class="p-6 text-gray-900">
-                        <h3 class="text-lg font-semibold border-b pb-2 mb-4">Activité Récente</h3>
-                        <div class="space-y-4">
-                            @forelse($mouvementsDuJour as $mouvement)
-                                <div class="flex items-center justify-between p-3 rounded-lg {{ $mouvement->type_mouvement === 'entree' ? 'bg-green-50' : 'bg-blue-50' }}">
-                                    <div class="flex items-center space-x-3">
-                                        <span class="p-2 rounded-full {{ $mouvement->type_mouvement === 'entree' ? 'bg-green-200 text-green-800' : 'bg-blue-200 text-blue-800' }}">
-                                            @if($mouvement->type_mouvement === 'entree')
-                                                <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" /></svg>
-                                            @else
-                                                <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4" /></svg>
-                                            @endif
-                                        </span>
-                                        <div>
-                                            <p class="font-semibold text-sm">{{ $mouvement->produit->nom ?? 'Produit inconnu' }}</p>
-                                            <p class="text-xs text-gray-500">
-                                                <span class="font-bold">{{ $mouvement->quantite }}</span> unités -
-                                                {{ ucfirst($mouvement->type_mouvement) }} par {{ $mouvement->user->name ?? 'Utilisateur inconnu' }}
-                                            </p>
-                                        </div>
-                                    </div>
-                                    <span class="text-xs text-gray-500">{{ $mouvement->created_at->diffForHumans() }}</span>
-                                </div>
-                            @empty
-                                <p class="text-sm text-gray-500">Aucune activité enregistrée aujourd'hui.</p>
-                            @endforelse
+                        <div class="col-md-4 text-end">
+                            <div class="text-white">
+                                <i class="bx bx-time me-1"></i>
+                                {{ now()->format('d F Y, H:i') }}
+                            </div>
                         </div>
                     </div>
                 </div>
-
             </div>
         </div>
     </div>
-</x-app-layout>
+
+    <!-- Alertes importantes -->
+    @if(($produitsEnAlerteDeStock && $produitsEnAlerteDeStock->isNotEmpty()) || ($lotsEnAlerteDePeremption && $lotsEnAlerteDePeremption->isNotEmpty()))
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                <h5 class="alert-heading">
+                    <i class="bx bx-bell me-2"></i>
+                    Alertes importantes
+                </h5>
+                @if($produitsEnAlerteDeStock && $produitsEnAlerteDeStock->isNotEmpty())
+                    <p class="mb-2">
+                        <i class="bx bx-package me-1"></i>
+                        <strong>{{ $produitsEnAlerteDeStock->count() }}</strong> produit(s) en stock faible
+                    </p>
+                @endif
+                @if($lotsEnAlerteDePeremption && $lotsEnAlerteDePeremption->isNotEmpty())
+                    <p class="mb-2">
+                        <i class="bx bx-time me-1"></i>
+                        <strong>{{ $lotsEnAlerteDePeremption->count() }}</strong> lot(s) proche(s) de l'expiration
+                    </p>
+                @endif
+                <hr>
+                <div class="mb-0">
+                    <a href="{{ route('alertes.index') }}" class="btn btn-warning btn-sm">
+                        <i class="bx bx-bell me-1"></i>
+                        Voir toutes les alertes
+                    </a>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        </div>
+    </div>
+    @endif
+
+    <!-- Statistiques principales -->
+    <div class="row g-4 mb-4">
+        <!-- Total produits -->
+        <div class="col-lg-3 col-md-6">
+            <div class="card stats-card">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="avatar flex-shrink-0">
+                            <span class="avatar-initial rounded bg-label-primary">
+                                <i class="bx bx-capsule"></i>
+                            </span>
+                        </div>
+                        <div class="ms-3">
+                            <div class="small text-muted">Total Produits</div>
+                            <div class="fw-bold fs-4">{{ $totalProduits ?? 'N/A' }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ventes du jour -->
+        <div class="col-lg-3 col-md-6">
+            <div class="card stats-card">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="avatar flex-shrink-0">
+                            <span class="avatar-initial rounded bg-label-success">
+                                <i class="bx bx-cart"></i>
+                            </span>
+                        </div>
+                        <div class="ms-3">
+                            <div class="small text-muted">Ventes Aujourd'hui</div>
+                            <div class="fw-bold fs-4">{{ $ventesAujourdhui ?? '0' }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stock faible -->
+        <div class="col-lg-3 col-md-6">
+            <div class="card stats-card">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="avatar flex-shrink-0">
+                            <span class="avatar-initial rounded bg-label-warning">
+                                <i class="bx bx-error"></i>
+                            </span>
+                        </div>
+                        <div class="ms-3">
+                            <div class="small text-muted">Stock Faible</div>
+                            <div class="fw-bold fs-4">
+                                {{ $produitsEnAlerteDeStock ? $produitsEnAlerteDeStock->count() : '0' }}
+                                @if($produitsEnAlerteDeStock && $produitsEnAlerteDeStock->count() > 0)
+                                    <span class="alert-badge badge bg-danger">!</span>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Expirations proches -->
+        <div class="col-lg-3 col-md-6">
+            <div class="card stats-card">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="avatar flex-shrink-0">
+                            <span class="avatar-initial rounded bg-label-danger">
+                                <i class="bx bx-time"></i>
+                            </span>
+                        </div>
+                        <div class="ms-3">
+                            <div class="small text-muted">Expirations</div>
+                            <div class="fw-bold fs-4">
+                                {{ $lotsEnAlerteDePeremption ? $lotsEnAlerteDePeremption->count() : '0' }}
+                                @if($lotsEnAlerteDePeremption && $lotsEnAlerteDePeremption->count() > 0)
+                                    <span class="alert-badge badge bg-danger">!</span>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Activité récente -->
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header d-flex align-items-center justify-content-between">
+                    <h5 class="card-title mb-0">
+                        <i class="bx bx-time-five me-2 text-primary"></i>
+                        Activité Récente
+                    </h5>
+                    <small class="text-muted">Dernières 24h</small>
+                </div>
+                <div class="card-body">
+                    <div class="recent-activity">
+                        @if(isset($dernieresActivites) && $dernieresActivites->isNotEmpty())
+                            @foreach($dernieresActivites as $activite)
+                            <div class="activity-item">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <h6 class="mb-1">{{ $activite->description ?? 'Activité' }}</h6>
+                                        <small class="text-muted">
+                                            <i class="bx bx-user me-1"></i>
+                                            {{ $activite->user->name ?? 'Utilisateur' }}
+                                        </small>
+                                    </div>
+                                    <small class="text-muted">
+                                        {{ $activite->created_at ? $activite->created_at->diffForHumans() : 'Récemment' }}
+                                    </small>
+                                </div>
+                            </div>
+                            @endforeach
+                        @else
+                            <div class="text-center py-4">
+                                <i class="bx bx-time" style="font-size: 3rem; color: var(--bs-text-muted);"></i>
+                                <p class="text-muted mt-2">Aucune activité récente</p>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions rapides -->
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bx bx-zap me-2 text-warning"></i>
+                        Actions Rapides
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{{ route('ventes.create') }}" class="btn btn-primary">
+                            <i class="bx bx-cart me-2"></i>
+                            Nouvelle Vente
+                        </a>
+                        <a href="{{ route('produits.create') }}" class="btn btn-outline-primary">
+                            <i class="bx bx-plus me-2"></i>
+                            Ajouter Produit
+                        </a>
+                        <a href="{{ route('receptions.create') }}" class="btn btn-outline-success">
+                            <i class="bx bx-package me-2"></i>
+                            Nouvelle Réception
+                        </a>
+                        <a href="{{ route('reports.index') }}" class="btn btn-outline-info">
+                            <i class="bx bx-bar-chart-alt-2 me-2"></i>
+                            Voir Rapports
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Résumé financier -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bx bx-money me-2 text-success"></i>
+                        Résumé Financier
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>CA Aujourd'hui</span>
+                            <strong>{{ number_format($chiffreAffairesAujourdhui ?? 0, 0, ',', ' ') }} FCFA</strong>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>CA Ce Mois</span>
+                            <strong>{{ number_format($chiffreAffairesMois ?? 0, 0, ',', ' ') }} FCFA</strong>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="d-flex justify-content-between">
+                            <span>Valeur Stock</span>
+                            <strong>{{ number_format($valeurStock ?? 0, 0, ',', ' ') }} FCFA</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Animation des cartes statistiques
+    const statsCards = document.querySelectorAll('.stats-card');
+    
+    statsCards.forEach((card, index) => {
+        setTimeout(() => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            card.style.transition = 'all 0.5s ease';
+            
+            setTimeout(() => {
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            }, 50);
+        }, index * 100);
+    });
+
+    // Auto-refresh des données (toutes les 5 minutes)
+    setInterval(function() {
+        // Ici on pourrait ajouter un refresh automatique des stats
+        console.log('Refresh des données du dashboard...');
+    }, 300000); // 5 minutes
+});
+</script>
+@endpush

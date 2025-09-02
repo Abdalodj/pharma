@@ -131,6 +131,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    // Routes pour la gestion des avatars
+    Route::post('/avatar/upload', [App\Http\Controllers\AvatarController::class, 'upload'])->name('avatar.upload');
+    Route::delete('/avatar/delete', [App\Http\Controllers\AvatarController::class, 'delete'])->name('avatar.delete');
+    Route::get('/avatar/default', [App\Http\Controllers\AvatarController::class, 'generateDefault'])->name('avatar.default');
 });
 
 // Rapports
@@ -205,6 +210,28 @@ Route::middleware(['auth'])->prefix('performance')->name('performance.')->group(
         Route::get('/system-metrics', [App\Http\Controllers\PerformanceController::class, 'systemMetrics'])->name('system-metrics');
         Route::get('/recommendations', [App\Http\Controllers\PerformanceController::class, 'recommendations'])->name('recommendations');
     });
+});
+
+// Routes de profil
+Route::middleware(['auth'])->group(function () {
+    Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
+    Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'updateOriginal'])->name('profile.update.original');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+// Routes d'aide
+Route::middleware(['auth'])->prefix('help')->name('help.')->group(function () {
+    Route::get('/', [App\Http\Controllers\HelpController::class, 'index'])->name('index');
+    Route::get('/contact', [App\Http\Controllers\HelpController::class, 'contact'])->name('contact');
+    Route::post('/contact', [App\Http\Controllers\HelpController::class, 'sendContact'])->name('contact.send');
+    Route::get('/documentation', [App\Http\Controllers\HelpController::class, 'documentation'])->name('documentation');
+    Route::get('/privacy', [App\Http\Controllers\HelpController::class, 'privacy'])->name('privacy');
+    Route::get('/faq', [App\Http\Controllers\HelpController::class, 'faq'])->name('faq');
+    Route::get('/tutorials', [App\Http\Controllers\HelpController::class, 'tutorials'])->name('tutorials');
+    Route::get('/shortcuts', [App\Http\Controllers\HelpController::class, 'shortcuts'])->name('shortcuts');
 });
 
 require __DIR__.'/auth.php';

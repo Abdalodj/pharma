@@ -73,7 +73,7 @@
                         </h6>
                     </li>
                     <li><hr class="dropdown-divider"></li>
-                    
+
                     @if(isset($recent_notifications) && count($recent_notifications) > 0)
                         @foreach($recent_notifications->take(5) as $notification)
                         <li>
@@ -128,32 +128,39 @@
             <li class="nav-item navbar-dropdown dropdown-user dropdown">
                 <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
                     <div class="avatar avatar-online">
-                        @if(Auth::user()->avatar)
-                            <img src="{{ Storage::url(Auth::user()->avatar) }}" alt="Avatar" class="w-px-40 h-auto rounded-circle" />
+                        @auth
+                            @if(Auth::user()->hasCustomAvatar())
+                                <img src="{{ Auth::user()->avatar_url }}" alt="Avatar" class="w-px-40 h-auto rounded-circle" />
+                            @else
+                                <span class="avatar-initial rounded-circle bg-label-primary">
+                                    {{ Auth::user()->initials }}
+                                </span>
+                            @endif
                         @else
-                            <span class="avatar-initial rounded-circle bg-label-primary">
-                                {{ substr(Auth::user()->name, 0, 2) }}
+                            <span class="avatar-initial rounded-circle bg-label-secondary">
+                                <i class="bx bx-user"></i>
                             </span>
-                        @endif
+                        @endauth
                     </div>
                 </a>
                 <ul class="dropdown-menu dropdown-menu-end">
+                    @auth
                     <li>
                         <a class="dropdown-item" href="#">
                             <div class="d-flex">
                                 <div class="flex-shrink-0 me-3">
                                     <div class="avatar avatar-online">
-                                        @if(Auth::user()->avatar)
-                                            <img src="{{ Storage::url(Auth::user()->avatar) }}" alt="Avatar" class="w-px-40 h-auto rounded-circle" />
+                                        @if(Auth::user()->hasCustomAvatar())
+                                            <img src="{{ Auth::user()->avatar_url }}" alt="Avatar" class="w-px-40 h-auto rounded-circle" />
                                         @else
                                             <span class="avatar-initial rounded-circle bg-label-primary">
-                                                {{ substr(Auth::user()->name, 0, 2) }}
+                                                {{ Auth::user()->initials }}
                                             </span>
                                         @endif
                                     </div>
                                 </div>
                                 <div class="flex-grow-1">
-                                    <span class="fw-semibold d-block">{{ Auth::user()->name }}</span>
+                                    <span class="fw-semibold d-block">{{ Auth::user()->name ?? 'Utilisateur' }}</span>
                                     <small class="text-muted">{{ Auth::user()->role ?? 'Utilisateur' }}</small>
                                 </div>
                             </div>
@@ -163,7 +170,7 @@
                         <div class="dropdown-divider"></div>
                     </li>
                     <li>
-                        <a class="dropdown-item" href="{{ route('profile.edit') }}">
+                        <a class="dropdown-item" href="{{ route('profile.index') }}">
                             <i class="bx bx-user me-2"></i>
                             <span class="align-middle">Mon profil</span>
                         </a>
@@ -197,6 +204,14 @@
                             @csrf
                         </form>
                     </li>
+                    @else
+                    <li>
+                        <a class="dropdown-item" href="{{ route('login') }}">
+                            <i class="bx bx-log-in me-2"></i>
+                            <span class="align-middle">Connexion</span>
+                        </a>
+                    </li>
+                    @endauth
                 </ul>
             </li>
             <!--/ User -->
@@ -214,7 +229,7 @@ document.addEventListener('DOMContentLoaded', function() {
         globalSearch.addEventListener('input', function() {
             clearTimeout(searchTimeout);
             const query = this.value.trim();
-            
+
             if (query.length >= 2) {
                 searchTimeout = setTimeout(() => {
                     performGlobalSearch(query);
@@ -228,7 +243,7 @@ function performGlobalSearch(query) {
     // Implémentation de la recherche globale
     // Cette fonction sera développée pour rechercher dans les médicaments, ventes, etc.
     console.log('Recherche globale:', query);
-    
+
     // Exemple d'implémentation avec fetch API
     fetch(`/api/search?q=${encodeURIComponent(query)}`)
         .then(response => response.json())

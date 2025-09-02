@@ -39,7 +39,7 @@
             color: #696cff;
             font-weight: 600;
         }
-        
+
         .alert-badge {
             position: absolute;
             top: -2px;
@@ -51,11 +51,11 @@
             line-height: 18px;
             text-align: center;
         }
-        
+
         .notification-item {
             border-bottom: 1px solid #f1f1f2;
         }
-        
+
         .notification-item:last-child {
             border-bottom: none;
         }
@@ -73,24 +73,24 @@
     <!-- Layout wrapper -->
     <div class="layout-wrapper layout-content-navbar">
         <div class="layout-container">
-            
+
             <!-- Menu -->
             @include('components.sneat.sidebar')
             <!-- / Menu -->
 
             <!-- Layout container -->
             <div class="layout-page">
-                
+
                 <!-- Navbar -->
                 @include('components.sneat.header')
                 <!-- / Navbar -->
 
                 <!-- Content wrapper -->
                 <div class="content-wrapper">
-                    
+
                     <!-- Content -->
                     <div class="container-xxl flex-grow-1 container-p-y">
-                        
+
                         <!-- Breadcrumb -->
                         @if(isset($breadcrumbs) && count($breadcrumbs) > 0)
                         <nav aria-label="breadcrumb">
@@ -162,7 +162,7 @@
 
                         <!-- Main Content -->
                         @yield('content')
-                        
+
                     </div>
                     <!-- / Content -->
 
@@ -196,7 +196,7 @@
 
     <!-- Main JS -->
     <script src="{{ sneat_asset('js/main.js') }}"></script>
-    
+
     <!-- Page JS -->
     @vite(['resources/js/sneat.js'])
     @stack('page-js')

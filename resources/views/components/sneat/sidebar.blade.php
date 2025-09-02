@@ -59,7 +59,7 @@
         <li class="menu-header small text-uppercase">
             <span class="menu-header-text">Inventaire</span>
         </li>
-        
+
         <li class="menu-item {{ request()->is('produits*') ? 'active open' : '' }}">
             <a href="javascript:void(0);" class="menu-link menu-toggle">
                 <i class="menu-icon tf-icons bx bx-capsule"></i>
@@ -114,7 +114,7 @@
         <li class="menu-header small text-uppercase">
             <span class="menu-header-text">Commerce</span>
         </li>
-        
+
         <li class="menu-item {{ request()->is('ventes*') ? 'active open' : '' }}">
             <a href="javascript:void(0);" class="menu-link menu-toggle">
                 <i class="menu-icon tf-icons bx bx-cart"></i>
@@ -158,7 +158,7 @@
         <li class="menu-header small text-uppercase">
             <span class="menu-header-text">Analyses</span>
         </li>
-        
+
         <li class="menu-item {{ request()->is('reports*') || request()->is('perimes*') || request()->is('bordereaux*') ? 'active open' : '' }}">
             <a href="javascript:void(0);" class="menu-link menu-toggle">
                 <i class="menu-icon tf-icons bx bx-bar-chart-alt-2"></i>
@@ -208,7 +208,7 @@
         <li class="menu-header small text-uppercase">
             <span class="menu-header-text">Administration</span>
         </li>
-        
+
         <li class="menu-item {{ request()->routeIs('parametres*') ? 'active' : '' }}">
             <a href="{{ route('parametres.index') }}" class="menu-link">
                 <i class="menu-icon tf-icons bx bx-cog"></i>
@@ -263,18 +263,47 @@
         <li class="menu-header small text-uppercase">
             <span class="menu-header-text">Support</span>
         </li>
-        
-        <li class="menu-item">
-            <a href="#" class="menu-link">
+
+        <li class="menu-item {{ request()->is('help*') ? 'active open' : '' }}">
+            <a href="javascript:void(0);" class="menu-link menu-toggle">
                 <i class="menu-icon tf-icons bx bx-help-circle"></i>
                 <div data-i18n="Support">Aide</div>
             </a>
+            <ul class="menu-sub">
+                <li class="menu-item {{ request()->routeIs('help.index') ? 'active' : '' }}">
+                    <a href="{{ route('help.index') }}" class="menu-link">
+                        <div data-i18n="Centre d'aide">Centre d'aide</div>
+                    </a>
+                </li>
+                <li class="menu-item {{ request()->routeIs('help.faq') ? 'active' : '' }}">
+                    <a href="{{ route('help.faq') }}" class="menu-link">
+                        <div data-i18n="FAQ">Questions fréquentes</div>
+                    </a>
+                </li>
+                <li class="menu-item {{ request()->routeIs('help.tutorials') ? 'active' : '' }}">
+                    <a href="{{ route('help.tutorials') }}" class="menu-link">
+                        <div data-i18n="Tutorials">Tutoriels</div>
+                    </a>
+                </li>
+                <li class="menu-item {{ request()->routeIs('help.contact') ? 'active' : '' }}">
+                    <a href="{{ route('help.contact') }}" class="menu-link">
+                        <div data-i18n="Contact">Nous contacter</div>
+                    </a>
+                </li>
+            </ul>
         </li>
-        
-        <li class="menu-item">
-            <a href="#" class="menu-link">
-                <i class="menu-icon tf-icons bx bx-file"></i>
+
+        <li class="menu-item {{ request()->routeIs('help.documentation') ? 'active' : '' }}">
+            <a href="{{ route('help.documentation') }}" class="menu-link">
+                <i class="menu-icon tf-icons bx bx-book-open"></i>
                 <div data-i18n="Documentation">Documentation</div>
+            </a>
+        </li>
+
+        <li class="menu-item {{ request()->routeIs('help.shortcuts') ? 'active' : '' }}">
+            <a href="{{ route('help.shortcuts') }}" class="menu-link">
+                <i class="menu-icon tf-icons bx bx-keyboard"></i>
+                <div data-i18n="Shortcuts">Raccourcis</div>
             </a>
         </li>
     </ul>
