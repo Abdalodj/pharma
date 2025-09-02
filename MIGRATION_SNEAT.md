@@ -1,0 +1,419 @@
+# Migration vers le Template Sneat
+
+## Vue d'ensemble
+
+Migration complète du projet de gestion de stock de pharmacie vers le template Sneat (Bootstrap 5) pour une interface moderne et responsive.
+
+---
+
+## Phase 1 : Préparation et analyse
+
+### 1.1 Sauvegarde du projet
+
+- [x] Créer une branche de sauvegarde : `git checkout -b backup-before-sneat`
+- [x] Commit de l'état actuel
+- [x] Créer une branche de développement : `git checkout -b feat/add-sneat`
+
+### 1.2 Téléchargement et analyse de Sneat
+
+- [x] Télécharger Sneat Free Bootstrap 5 Admin Template
+- [x] Extraire et analyser la structure des fichiers
+- [x] Identifier les composants réutilisables
+- [x] Analyser les dépendances (CSS, JS, vendor)
+
+### 1.3 Audit de l'existant
+
+- [x] Inventaire des vues Laravel actuelles
+- [x] Liste des fonctionnalités UI existantes
+- [x] Identification des composants personnalisés à conserver
+
+---
+
+## Phase 2 : Configuration de base
+
+### 2.1 Structure des assets
+
+- [x] Créer le dossier `public/assets/sneat/`
+- [x] Organiser les sous-dossiers :
+
+  ```
+  public/assets/sneat/
+  ├── vendor/          # Librairies tierces
+  ├── css/            # Styles Sneat
+  ├── js/             # Scripts Sneat
+  ├── img/            # Images et icônes
+  └── fonts/          # Polices
+  ```
+
+### 2.2 Intégration des assets Laravel
+
+- [ ] Copier les fichiers CSS de Sneat
+- [ ] Copier les fichiers JS de Sneat
+- [ ] Copier les images et icônes
+- [ ] Adapter les chemins dans `vite.config.js`
+- [ ] Configurer les imports dans `resources/css/app.css`
+
+### 2.3 Layout principal Laravel
+
+- [ ] Créer `resources/views/layouts/sneat.blade.php`
+- [ ] Intégrer la structure HTML de Sneat
+- [ ] Adapter les sections Blade (sidebar, header, content, footer)
+- [ ] Configurer les assets avec `@vite`
+
+---
+
+## Phase 3 : Composants de base
+
+### 3.1 Navigation principale
+
+- [ ] Créer `resources/views/components/sneat/sidebar.blade.php`
+- [ ] Adapter le menu pour la pharmacie :
+  - Dashboard
+  - Gestion des médicaments
+  - Gestion du stock
+  - Ventes
+  - Fournisseurs
+  - Rapports
+  - Alertes
+  - Paramètres
+
+### 3.2 Header et navigation secondaire
+
+- [ ] Créer `resources/views/components/sneat/header.blade.php`
+- [ ] Intégrer les notifications
+- [ ] Menu utilisateur avec profil
+- [ ] Recherche globale
+
+### 3.3 Footer
+
+- [ ] Créer `resources/views/components/sneat/footer.blade.php`
+- [ ] Adapter les informations de copyright
+- [ ] Liens utiles spécifiques à la pharmacie
+
+---
+
+## Phase 4 : Pages d'authentification
+
+### 4.1 Login
+
+- [ ] Adapter `resources/views/auth/login.blade.php`
+- [ ] Utiliser le design Sneat pour la page de connexion
+- [ ] Conserver la logique Laravel Auth
+- [ ] Ajouter les validations côté client
+
+### 4.2 Register (si applicable)
+
+- [ ] Adapter `resources/views/auth/register.blade.php`
+- [ ] Design cohérent avec Sneat
+- [ ] Formulaire responsive
+
+### 4.3 Pages de récupération de mot de passe
+
+- [ ] Adapter les vues de reset password
+- [ ] Maintenir la cohérence visuelle
+
+---
+
+## Phase 5 : Dashboard principal
+
+### 5.1 Vue d'ensemble
+
+- [ ] Créer `resources/views/dashboard/index.blade.php`
+- [ ] Intégrer les widgets Sneat
+- [ ] Adapter pour les métriques de pharmacie :
+  - Stock total
+  - Ventes du jour/mois
+  - Médicaments en rupture
+  - Médicaments expirés
+  - Alertes actives
+
+### 5.2 Graphiques et statistiques
+
+- [ ] Intégrer Chart.js ou ApexCharts de Sneat
+- [ ] Créer des graphiques pour :
+  - Évolution des ventes
+  - Stock par catégorie
+  - Rotation des produits
+  - Analyse financière
+
+### 5.3 Tableaux de bord
+
+- [ ] Widget des dernières ventes
+- [ ] Widget des médicaments à réapprovisionner
+- [ ] Widget des expiration prochaines
+- [ ] Calendrier des actions à effectuer
+
+---
+
+## Phase 6 : Gestion des médicaments
+
+### 6.1 Liste des médicaments
+
+- [ ] Adapter `resources/views/medicaments/index.blade.php`
+- [ ] Utiliser les DataTables de Sneat
+- [ ] Intégrer la recherche et filtres avancés
+- [ ] Actions en lot (modifier, supprimer)
+
+### 6.2 Formulaire d'ajout/modification
+
+- [ ] Adapter `resources/views/medicaments/create.blade.php`
+- [ ] Adapter `resources/views/medicaments/edit.blade.php`
+- [ ] Utiliser les composants de formulaire Sneat
+- [ ] Validation côté client avec les styles Sneat
+
+### 6.3 Détails d'un médicament
+
+- [ ] Créer `resources/views/medicaments/show.blade.php`
+- [ ] Affichage des informations complètes
+- [ ] Historique des mouvements
+- [ ] Graphique de rotation
+
+---
+
+## Phase 7 : Gestion du stock
+
+### 7.1 Vue d'ensemble du stock
+
+- [ ] Adapter `resources/views/stock/index.blade.php`
+- [ ] Tableau avec états de stock colorés
+- [ ] Filtres par catégorie, fournisseur, état
+- [ ] Export Excel avec le style Sneat
+
+### 7.2 Mouvements de stock
+
+- [ ] Adapter les vues de mouvements
+- [ ] Historique détaillé avec timeline
+- [ ] Filtres par date, type, utilisateur
+
+### 7.3 Inventaire
+
+- [ ] Interface de saisie d'inventaire
+- [ ] Scanner de codes-barres (si applicable)
+- [ ] Validation et correction des écarts
+
+---
+
+## Phase 8 : Module de vente
+
+### 8.1 Interface de vente
+
+- [ ] Créer une interface de caisse moderne
+- [ ] Recherche rapide de médicaments
+- [ ] Panier dynamique
+- [ ] Calcul automatique des prix
+
+### 8.2 Historique des ventes
+
+- [ ] Liste des ventes avec détails
+- [ ] Factures et reçus
+- [ ] Retours et remboursements
+
+---
+
+## Phase 9 : Gestion des fournisseurs
+
+### 9.1 Liste des fournisseurs
+
+- [ ] Adapter avec les cards Sneat
+- [ ] Informations de contact
+- [ ] Historique des commandes
+
+### 9.2 Commandes fournisseurs
+
+- [ ] Interface de passation de commandes
+- [ ] Suivi des livraisons
+- [ ] Réception des marchandises
+
+---
+
+## Phase 10 : Rapports et analytics
+
+### 10.1 Rapports financiers
+
+- [ ] Intégrer les templates de rapports Sneat
+- [ ] Chiffre d'affaires
+- [ ] Marges et bénéfices
+- [ ] Analyse par période
+
+### 10.2 Rapports de stock
+
+- [ ] État du stock
+- [ ] Rotation des produits
+- [ ] Prévisions de réapprovisionnement
+
+### 10.3 Rapports réglementaires
+
+- [ ] Médicaments stupéfiants
+- [ ] Traçabilité
+- [ ] Audit trail
+
+---
+
+## Phase 11 : Système d'alertes
+
+### 11.1 Dashboard des alertes
+
+- [ ] Vue centralisée des alertes
+- [ ] Priorités et catégories
+- [ ] Actions rapides
+
+### 11.2 Configuration des alertes
+
+- [ ] Seuils de stock
+- [ ] Dates d'expiration
+- [ ] Notifications par email
+
+---
+
+## Phase 12 : Paramètres et configuration
+
+### 12.1 Paramètres généraux
+
+- [ ] Interface de configuration
+- [ ] Thèmes et personnalisation
+- [ ] Paramètres de sécurité
+
+### 12.2 Gestion des utilisateurs
+
+- [ ] Liste des utilisateurs avec roles
+- [ ] Permissions et droits d'accès
+- [ ] Logs d'activité
+
+---
+
+## Phase 13 : Optimisation et responsive
+
+### 13.1 Responsive design
+
+- [ ] Tester sur mobile
+- [ ] Adapter les tableaux pour mobile
+- [ ] Navigation mobile optimisée
+
+### 13.2 Performance
+
+- [ ] Optimiser le chargement des assets
+- [ ] Lazy loading des images
+- [ ] Minimiser les requêtes Ajax
+
+### 13.3 PWA (Progressive Web App)
+
+- [ ] Ajouter le support PWA de Sneat
+- [ ] Mode hors ligne pour certaines fonctions
+- [ ] Installation sur mobile
+
+---
+
+## Phase 14 : Tests et validation
+
+### 14.1 Tests fonctionnels
+
+- [ ] Tester chaque page migrée
+- [ ] Vérifier la compatibilité navigateurs
+- [ ] Tests de responsive
+
+### 14.2 Tests d'intégration
+
+- [ ] Vérifier les formulaires
+- [ ] Tester les flux complets
+- [ ] Validation des données
+
+### 14.3 Tests de performance
+
+- [ ] Temps de chargement
+- [ ] Optimisation des requêtes
+- [ ] Cache et compression
+
+---
+
+## Phase 15 : Documentation et formation
+
+### 15.1 Documentation technique
+
+- [ ] Guide d'utilisation du nouveau template
+- [ ] Documentation des composants personnalisés
+- [ ] Guide de maintenance
+
+### 15.2 Formation utilisateurs
+
+- [ ] Guide utilisateur avec captures d'écran
+- [ ] Vidéos de formation
+- [ ] FAQ sur les nouveautés
+
+---
+
+## Phase 16 : Déploiement
+
+### 16.1 Préparation
+
+- [ ] Tests finaux en environnement de staging
+- [ ] Validation par les utilisateurs finaux
+- [ ] Plan de rollback
+
+### 16.2 Migration en production
+
+- [ ] Sauvegarde complète
+- [ ] Déploiement progressif
+- [ ] Monitoring post-déploiement
+
+### 16.3 Support post-migration
+
+- [ ] Support utilisateurs
+- [ ] Corrections de bugs
+- [ ] Améliorations continues
+
+---
+
+## Ressources et dépendances
+
+### Assets Sneat requis
+
+- Bootstrap 5.3+
+- jQuery 3.6+
+- Perfect Scrollbar
+- Apex Charts / Chart.js
+- DataTables
+- Font Awesome
+- Material Design Icons
+
+### Composants Laravel à créer
+
+- Blade components pour Sneat
+- Service providers pour assets
+- Middleware pour thèmes
+- Helpers pour UI
+
+### Outils de développement
+
+- Laravel Mix / Vite
+- Sass/SCSS
+- ESLint pour JS
+- Prettier pour formatage
+
+---
+
+## Timeline estimé
+
+| Phase | Durée estimée | Priorité |
+|-------|---------------|----------|
+| 1-3   | 3-5 jours     | Haute    |
+| 4-6   | 5-7 jours     | Haute    |
+| 7-9   | 7-10 jours    | Haute    |
+| 10-12 | 5-7 jours     | Moyenne  |
+| 13-16 | 3-5 jours     | Moyenne  |
+
+**Total estimé : 23-34 jours de développement**
+
+---
+
+## Notes importantes
+
+- ⚠️ **Sauvegarde obligatoire** avant chaque phase critique
+- 🔄 **Tests continus** après chaque module migré
+- 📱 **Mobile-first** : tester systématiquement sur mobile
+- 🎨 **Cohérence visuelle** : respecter la charte Sneat
+- ⚡ **Performance** : optimiser le chargement des assets
+- 🔒 **Sécurité** : maintenir les standards Laravel
+
+---
+
+*Ce document sera mis à jour au fur et à mesure de l'avancement de la migration.*
