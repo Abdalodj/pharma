@@ -47,11 +47,11 @@ const PharmacyUtils = {
       currency: 'EUR'
     }).format(price);
   },
-  
+
   formatDate: function(date) {
     return new Intl.DateTimeFormat('fr-FR').format(new Date(date));
   },
-  
+
   getAlertClass: function(level) {
     const classes = {
       'critical': 'alert-danger',
@@ -61,7 +61,7 @@ const PharmacyUtils = {
     };
     return classes[level] || 'alert-secondary';
   },
-  
+
   showToast: function(message, type = 'info') {
     // Utilise le système de toast de Sneat
     if (typeof window.Helpers !== 'undefined' && window.Helpers.showToast) {
@@ -75,7 +75,7 @@ const PharmacyUtils = {
 // Auto-initialisation quand le DOM est prêt
 document.addEventListener('DOMContentLoaded', function() {
   console.log('🏥 Pharmacy Management System - Interface chargée');
-  
+
   // Initialiser les tooltips Bootstrap si disponibles
   if (typeof bootstrap !== 'undefined' && bootstrap.Tooltip) {
     var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
@@ -83,7 +83,7 @@ document.addEventListener('DOMContentLoaded', function() {
       return new bootstrap.Tooltip(tooltipTriggerEl);
     });
   }
-  
+
   // Initialiser les popovers Bootstrap si disponibles
   if (typeof bootstrap !== 'undefined' && bootstrap.Popover) {
     var popoverTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="popover"]'));

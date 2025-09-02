@@ -10,6 +10,11 @@ Route::get('/', function () {
     return view('welcome');
 });
 
+// Route de test pour le layout Sneat
+Route::get('/test-sneat', function () {
+    return view('test-sneat');
+})->name('test-sneat');
+
 // Dashboard personnalisé selon le rôle
 Route::get('/dashboard', [App\Http\Controllers\DashboardController::class, 'index'])
     ->middleware(['auth', 'verified'])

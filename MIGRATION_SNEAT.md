@@ -53,10 +53,10 @@ Migration complète du projet de gestion de stock de pharmacie vers le template 
 
 ### 2.3 Layout principal Laravel
 
-- [ ] Créer `resources/views/layouts/sneat.blade.php`
-- [ ] Intégrer la structure HTML de Sneat
-- [ ] Adapter les sections Blade (sidebar, header, content, footer)
-- [ ] Configurer les assets avec `@vite`
+- [x] Créer `resources/views/layouts/sneat.blade.php`
+- [x] Intégrer la structure HTML de Sneat
+- [x] Adapter les sections Blade (sidebar, header, content, footer)
+- [x] Configurer les assets avec `@vite`
 
 ---
 

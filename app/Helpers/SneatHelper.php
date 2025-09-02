@@ -33,14 +33,14 @@ if (!function_exists('sneat_css')) {
             'vendor/fonts/boxicons.css',
             'css/demo.css'
         ];
-        
+
         $all_css = array_merge($core_css, $additional_css);
         $output = '';
-        
+
         foreach ($all_css as $css) {
             $output .= '<link rel="stylesheet" href="' . sneat_asset($css) . '">' . "\n";
         }
-        
+
         return $output;
     }
 }
@@ -62,14 +62,14 @@ if (!function_exists('sneat_js')) {
             'js/config.js',
             'js/main.js'
         ];
-        
+
         $all_js = array_merge($core_js, $additional_js);
         $output = '';
-        
+
         foreach ($all_js as $js) {
             $output .= '<script src="' . sneat_asset($js) . '"></script>' . "\n";
         }
-        
+
         return $output;
     }
 }
@@ -84,11 +84,11 @@ if (!function_exists('sneat_page_js')) {
     function sneat_page_js($page)
     {
         $js_file = "js/{$page}.js";
-        
+
         if (file_exists(public_path("assets/sneat/{$js_file}"))) {
             return '<script src="' . sneat_asset($js_file) . '"></script>';
         }
-        
+
         return '';
     }
 }
@@ -105,16 +105,16 @@ if (!function_exists('sneat_vendor_lib')) {
     {
         $output = '';
         $lib_path = "vendor/libs/{$lib}";
-        
+
         if (empty($files)) {
             // Auto-détection des fichiers CSS et JS
             $css_file = "{$lib_path}/{$lib}.css";
             $js_file = "{$lib_path}/{$lib}.js";
-            
+
             if (file_exists(public_path("assets/sneat/{$css_file}"))) {
                 $output .= '<link rel="stylesheet" href="' . sneat_asset($css_file) . '">' . "\n";
             }
-            
+
             if (file_exists(public_path("assets/sneat/{$js_file}"))) {
                 $output .= '<script src="' . sneat_asset($js_file) . '"></script>' . "\n";
             }
@@ -122,7 +122,7 @@ if (!function_exists('sneat_vendor_lib')) {
             foreach ($files as $file) {
                 $file_path = "{$lib_path}/{$file}";
                 $ext = pathinfo($file, PATHINFO_EXTENSION);
-                
+
                 if ($ext === 'css') {
                     $output .= '<link rel="stylesheet" href="' . sneat_asset($file_path) . '">' . "\n";
                 } elseif ($ext === 'js') {
@@ -130,7 +130,7 @@ if (!function_exists('sneat_vendor_lib')) {
                 }
             }
         }
-        
+
         return $output;
     }
 }
