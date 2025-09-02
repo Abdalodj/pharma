@@ -1,3 +1,40 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* Sneat Template - Bootstrap 5 Admin */
+
+/* Core CSS - Bootstrap 5 + Sneat customizations */
+@import '../../public/assets/sneat/vendor/css/core.css';
+
+/* Theme CSS - Sneat default theme */
+@import '../../public/assets/sneat/vendor/css/theme-default.css';
+
+/* Icons - Boxicons font */
+@import '../../public/assets/sneat/vendor/fonts/boxicons.css';
+
+/* Demo styles - Additional Sneat components */
+@import '../../public/assets/sneat/css/demo.css';
+
+/* Custom CSS pour la pharmacie */
+/* Ajoutez ici vos styles personnalisés spécifiques à la pharmacie */
+
+.pharmacy-brand {
+  color: #28a745; /* Vert pharmacie */
+}
+
+.alert-critical {
+  background-color: #dc3545;
+  color: white;
+}
+
+.alert-warning {
+  background-color: #ffc107;
+  color: #212529;
+}
+
+.stock-low {
+  background-color: #fff3cd;
+  border-color: #ffeaa7;
+}
+
+.stock-expired {
+  background-color: #f8d7da;
+  border-color: #f5c6cb;
+}

@@ -36,22 +36,20 @@ Migration complète du projet de gestion de stock de pharmacie vers le template 
 - [x] Créer le dossier `public/assets/sneat/`
 - [x] Organiser les sous-dossiers :
 
-  ```
   public/assets/sneat/
   ├── vendor/          # Librairies tierces
   ├── css/            # Styles Sneat
   ├── js/             # Scripts Sneat
   ├── img/            # Images et icônes
   └── fonts/          # Polices
-  ```
 
 ### 2.2 Intégration des assets Laravel
 
-- [ ] Copier les fichiers CSS de Sneat
-- [ ] Copier les fichiers JS de Sneat
-- [ ] Copier les images et icônes
-- [ ] Adapter les chemins dans `vite.config.js`
-- [ ] Configurer les imports dans `resources/css/app.css`
+- [x] Copier les fichiers CSS de Sneat
+- [x] Copier les fichiers JS de Sneat
+- [x] Copier les images et icônes
+- [x] Adapter les chemins dans `vite.config.js`
+- [x] Configurer les imports dans `resources/css/app.css`
 
 ### 2.3 Layout principal Laravel
 
