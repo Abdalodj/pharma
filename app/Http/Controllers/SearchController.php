@@ -41,7 +41,7 @@ class SearchController extends Controller
                 ->orWhere('code_produit', 'LIKE', "%{$query}%")
                 ->limit(5)
                 ->get(['id', 'nom', 'dci', 'forme', 'dosage', 'prix_vente']);
-                
+
             foreach ($produits as $produit) {
                 $results['produits'][] = [
                     'id' => $produit->id,

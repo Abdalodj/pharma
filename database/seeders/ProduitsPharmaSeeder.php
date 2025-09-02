@@ -133,7 +133,7 @@ class ProduitsPharmaSeeder extends Seeder
         foreach ($produitsPharma as $produit) {
             $produit['category_id'] = $category->id;
             $produit['actif'] = true;
-            
+
             Produit::firstOrCreate([
                 'code_produit' => $produit['code_produit']
             ], $produit);

@@ -123,19 +123,19 @@ class Produit extends Model implements Auditable
     public function getNomCompletAttribute()
     {
         $nom = $this->nom;
-        
+
         if ($this->dci && $this->dci !== $this->nom) {
             $nom .= " ({$this->dci})";
         }
-        
+
         if ($this->forme) {
             $nom .= " - {$this->forme}";
         }
-        
+
         if ($this->dosage) {
             $nom .= " {$this->dosage}";
         }
-        
+
         return $nom;
     }
 
@@ -145,19 +145,19 @@ class Produit extends Model implements Auditable
     public function getDescriptionPharmaceutiqueAttribute()
     {
         $description = '';
-        
+
         if ($this->dci) {
             $description .= "DCI: {$this->dci}";
         }
-        
+
         if ($this->forme) {
             $description .= $description ? " | Forme: {$this->forme}" : "Forme: {$this->forme}";
         }
-        
+
         if ($this->dosage) {
             $description .= $description ? " | Dosage: {$this->dosage}" : "Dosage: {$this->dosage}";
         }
-        
+
         return $description ?: 'Non spécifié';
     }
 

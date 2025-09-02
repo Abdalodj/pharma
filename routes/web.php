@@ -4,6 +4,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\SystemInfoController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuditController;
 use App\Http\Controllers\ReportController;
@@ -226,9 +227,11 @@ Route::middleware(['auth'])->group(function () {
 });
 
     // API Routes pour fonctionnalités AJAX
-    Route::get('/api/search', [App\Http\Controllers\SearchController::class, 'globalSearch'])->name('api.search');
-    Route::get('/api/notifications', [App\Http\Controllers\NotificationController::class, 'index'])->name('api.notifications');
-    Route::post('/api/notifications/{id}/read', [App\Http\Controllers\NotificationController::class, 'markAsRead'])->name('api.notifications.read');
+    Route::get('/api/search', [SearchController::class, 'globalSearch'])->name('api.search');
+    Route::get('/api/notifications', [NotificationController::class, 'index'])->name('api.notifications');
+    Route::post('/api/notifications/{id}/read', [NotificationController::class, 'markAsRead'])->name('api.notifications.read');
+    Route::get('/api/health-check', [SystemInfoController::class, 'healthCheck'])->name('api.health-check');
+    Route::get('/api/system-info', [SystemInfoController::class, 'apiInfo'])->name('api.system-info');
 
     // Routes Help système
 Route::middleware(['auth'])->prefix('help')->name('help.')->group(function () {
@@ -241,5 +244,9 @@ Route::middleware(['auth'])->prefix('help')->name('help.')->group(function () {
     Route::get('/tutorials', [App\Http\Controllers\HelpController::class, 'tutorials'])->name('tutorials');
     Route::get('/shortcuts', [App\Http\Controllers\HelpController::class, 'shortcuts'])->name('shortcuts');
 });
+
+    // Routes système et administration
+    Route::get('/system/info', [SystemInfoController::class, 'index'])->name('system.info');
+    Route::get('/system/status', [SystemInfoController::class, 'healthCheck'])->name('system.status');
 
 require __DIR__.'/auth.php';
