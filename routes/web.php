@@ -46,6 +46,15 @@ Route::middleware(['auth', 'role:assistant,gerante'])->group(function () {
     // CRUD Produits
     Route::resource('produits', App\Http\Controllers\ProduitController::class);
 
+    // Actions en lot pour les produits
+    Route::post('produits/bulk-action', [App\Http\Controllers\ProduitController::class, 'bulkAction'])->name('produits.bulk-action');
+
+    // Export des produits
+    Route::get('produits/export/csv', [App\Http\Controllers\ProduitController::class, 'exportCsv'])->name('produits.export.csv');
+    Route::get('produits/export/excel', [App\Http\Controllers\ProduitController::class, 'exportExcel'])->name('produits.export.excel');
+    Route::post('produits/export/csv', [App\Http\Controllers\ProduitController::class, 'exportCsv'])->name('produits.export.csv.post');
+    Route::post('produits/export/excel', [App\Http\Controllers\ProduitController::class, 'exportExcel'])->name('produits.export.excel.post');
+
     // CRUD Lots
     Route::resource('lots', App\Http\Controllers\LotController::class);
     Route::patch('lots/{lot}/quarantaine', [App\Http\Controllers\LotController::class, 'quarantaine'])
@@ -57,6 +66,10 @@ Route::middleware(['auth', 'role:assistant,gerante'])->group(function () {
     Route::get('mouvements/lot/{lot}', [App\Http\Controllers\MouvementStockController::class, 'parLot'])->name('mouvements.par-lot');
     Route::get('mouvements/produit/{produit}', [App\Http\Controllers\MouvementStockController::class, 'parProduit'])->name('mouvements.par-produit');
     Route::get('mouvements/export/csv', [App\Http\Controllers\MouvementStockController::class, 'export'])->name('mouvements.export');
+
+    // Vue d'ensemble du stock
+    Route::get('stock/vue-ensemble', [App\Http\Controllers\MouvementStockController::class, 'vueEnsemble'])->name('stock.vue-ensemble');
+    Route::get('stock/export/csv', [App\Http\Controllers\MouvementStockController::class, 'exportStockCsv'])->name('stock.export.csv');
 
     // Opérations courantes (à venir)
     // Consultation stock (à venir)
@@ -72,11 +85,16 @@ Route::middleware(['auth', 'role:assistant,gerante'])->group(function () {
     // Ventes
     Route::get('ventes', [App\Http\Controllers\VenteController::class, 'index'])->name('ventes.index');
     Route::get('ventes/create', [App\Http\Controllers\VenteController::class, 'create'])->name('ventes.create');
+    Route::get('ventes/caisse', [App\Http\Controllers\VenteController::class, 'caisse'])->name('ventes.caisse');
     Route::post('ventes', [App\Http\Controllers\VenteController::class, 'store'])->name('ventes.store');
 
     // API pour simulation de vente
     Route::post('api/ventes/simuler', [App\Http\Controllers\VenteController::class, 'simuler'])->name('ventes.simuler');
     Route::get('api/produits/{produit}/lots-fefo', [App\Http\Controllers\VenteController::class, 'getLotsFefo'])->name('ventes.lots-fefo');
+
+    // API pour interface de vente
+    Route::get('api/produits/search', [App\Http\Controllers\VenteController::class, 'searchProduits'])->name('api.produits.search');
+    Route::get('api/produits/recents', [App\Http\Controllers\VenteController::class, 'getProduitsRecents'])->name('api.produits.recents');
 
     // Système d'alertes
     Route::get('alertes', [App\Http\Controllers\AlerteController::class, 'index'])->name('alertes.index');

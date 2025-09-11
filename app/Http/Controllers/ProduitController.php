@@ -11,12 +11,93 @@ class ProduitController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $produits = Produit::with(['category', 'lots'])
-            ->paginate(15);
+        $query = Produit::with(['category', 'lots']);
 
-        return view('produits.index', compact('produits'));
+        // Filtres de recherche
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('nom', 'like', "%{$search}%")
+                  ->orWhere('code_produit', 'like', "%{$search}%")
+                  ->orWhere('dci', 'like', "%{$search}%")
+                  ->orWhere('forme', 'like', "%{$search}%");
+            });
+        }
+
+        // Filtre par statut
+        if ($request->filled('statut')) {
+            if ($request->statut === 'actif') {
+                $query->where('actif', true);
+            } elseif ($request->statut === 'inactif') {
+                $query->where('actif', false);
+            }
+        }
+
+        // Filtre par catégorie
+        if ($request->filled('category_id')) {
+            $query->where('category_id', $request->category_id);
+        }
+
+        // Tri par défaut
+        $query->orderBy('nom', 'asc');
+
+        $produits = $query->get();
+
+        // Filtre par stock après la récupération car stock_total est un accesseur
+        if ($request->filled('stock')) {
+            if ($request->stock === 'bas') {
+                $produits = $produits->filter(function($p) {
+                    return $p->stock_total <= $p->seuil_minimum;
+                });
+            } elseif ($request->stock === 'normal') {
+                $produits = $produits->filter(function($p) {
+                    return $p->stock_total > $p->seuil_minimum;
+                });
+            } elseif ($request->stock === 'zero') {
+                $produits = $produits->filter(function($p) {
+                    return $p->stock_total == 0;
+                });
+            }
+        }
+
+        // Conversion en paginated collection pour garder la pagination
+        $page = $request->get('page', 1);
+        $perPage = 15;
+        $offset = ($page - 1) * $perPage;
+
+        $produitsPagines = new \Illuminate\Pagination\LengthAwarePaginator(
+            $produits->slice($offset, $perPage)->values(),
+            $produits->count(),
+            $perPage,
+            $page,
+            ['path' => $request->url(), 'pageName' => 'page']
+        );
+        $produitsPagines->withQueryString();
+
+        // Calcul des statistiques pour la vue
+        $totalProduits = Produit::count();
+        $produitsActifs = Produit::where('actif', true)->count();
+        $produitsInactifs = Produit::where('actif', false)->count();
+
+        // Calcul du stock faible avec tous les produits
+        $tousLesProduits = Produit::with('lots')->get();
+        $stockFaible = $tousLesProduits->filter(function($p) {
+            return $p->stock_total <= $p->seuil_minimum;
+        })->count();
+
+        // Récupérer les catégories pour les filtres
+        $categories = Category::actif()->orderBy('nom')->get();
+
+        return view('produits.index', compact(
+            'produitsPagines',
+            'totalProduits',
+            'produitsActifs',
+            'produitsInactifs',
+            'stockFaible',
+            'categories'
+        ));
     }
 
     /**
@@ -111,5 +192,142 @@ class ProduitController extends Controller
 
         return redirect()->route('produits.index')
             ->with('success', 'Produit supprimé avec succès.');
+    }
+
+    /**
+     * Actions en lot sur les produits
+     */
+    public function bulkAction(Request $request)
+    {
+        $request->validate([
+            'action' => 'required|in:activate,deactivate,delete',
+            'product_ids' => 'required|array|min:1',
+            'product_ids.*' => 'exists:produits,id'
+        ]);
+
+        $action = $request->action;
+        $productIds = $request->product_ids;
+        $count = 0;
+
+        try {
+            switch ($action) {
+                case 'activate':
+                    $count = Produit::whereIn('id', $productIds)->update(['actif' => true]);
+                    $message = "$count produit(s) activé(s) avec succès.";
+                    break;
+
+                case 'deactivate':
+                    $count = Produit::whereIn('id', $productIds)->update(['actif' => false]);
+                    $message = "$count produit(s) désactivé(s) avec succès.";
+                    break;
+
+                case 'delete':
+                    // Vérifier qu'aucun produit n'a de lots
+                    $produitsAvecLots = Produit::whereIn('id', $productIds)
+                        ->whereHas('lots')
+                        ->count();
+
+                    if ($produitsAvecLots > 0) {
+                        return response()->json([
+                            'success' => false,
+                            'message' => "$produitsAvecLots produit(s) ne peuvent pas être supprimés car ils ont des lots associés."
+                        ]);
+                    }
+
+                    $count = Produit::whereIn('id', $productIds)->delete();
+                    $message = "$count produit(s) supprimé(s) avec succès.";
+                    break;
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => $message
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Une erreur est survenue: ' . $e->getMessage()
+            ]);
+        }
+    }
+
+    /**
+     * Export CSV des produits
+     */
+    public function exportCsv(Request $request)
+    {
+        $query = Produit::with(['category', 'lots']);
+
+        // Si des produits spécifiques sont sélectionnés
+        if ($request->has('product_ids') && is_array($request->product_ids)) {
+            $query->whereIn('id', $request->product_ids);
+        }
+
+        $produits = $query->get();
+
+        $filename = 'produits_' . date('Y-m-d_H-i-s') . '.csv';
+
+        $headers = [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+        ];
+
+        $callback = function() use ($produits) {
+            $file = fopen('php://output', 'w');
+
+            // Ajouter BOM pour UTF-8
+            fputs($file, "\xEF\xBB\xBF");
+
+            // En-têtes
+            fputcsv($file, [
+                'Référence',
+                'Nom',
+                'DCI',
+                'Forme',
+                'Dosage',
+                'Catégorie',
+                'Prix Achat',
+                'Prix Vente',
+                'Stock Total',
+                'Seuil Minimum',
+                'Unité',
+                'Statut',
+                'Code Barre'
+            ], ';');
+
+            // Données
+            foreach ($produits as $produit) {
+                fputcsv($file, [
+                    $produit->code_produit,
+                    $produit->nom,
+                    $produit->dci,
+                    $produit->forme,
+                    $produit->dosage,
+                    $produit->category ? $produit->category->nom : 'N/A',
+                    $produit->prix_achat,
+                    $produit->prix_vente,
+                    $produit->stock_total,
+                    $produit->seuil_minimum,
+                    $produit->unite_mesure,
+                    $produit->actif ? 'Actif' : 'Inactif',
+                    $produit->code_barre
+                ], ';');
+            }
+
+            fclose($file);
+        };
+
+        return response()->stream($callback, 200, $headers);
+    }
+
+    /**
+     * Export Excel des produits
+     */
+    public function exportExcel(Request $request)
+    {
+        // Pour l'instant, on utilise la même logique que CSV
+        // Plus tard, on pourra utiliser Laravel Excel
+        return $this->exportCsv($request);
     }
 }

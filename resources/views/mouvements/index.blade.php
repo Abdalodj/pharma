@@ -1,308 +1,410 @@
-@extends('layouts.app')
+@extends('layouts.sneat')
 
-@section('title', 'Historique des Mouvements')
-
-@section('header')
-<div class="bg-gradient-to-r from-purple-600 to-purple-800 text-white">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="py-6">
-            <div class="flex items-center justify-between">
-                <div>
-                    <h1 class="text-3xl font-bold">Historique des Mouvements</h1>
-                    <p class="mt-2 text-purple-100">Traçabilité complète des opérations de stock</p>
-                </div>
-                <div class="flex space-x-3">
-                    <a href="{{ route('mouvements.export', request()->query()) }}"
-                       class="inline-flex items-center px-4 py-2 bg-white text-purple-700 hover:bg-purple-50 rounded-lg font-medium transition-colors">
-                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                        </svg>
-                        Export CSV
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-@endsection
+@section('title', 'Historique des Mouvements de Stock')
 
 @section('content')
-<div class="max-w-7xl mx-auto">
-    <!-- Statistiques rapides -->
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-        <div class="bg-white rounded-lg shadow-md p-6">
-            <div class="flex items-center">
-                <div class="p-3 bg-purple-100 rounded-lg">
-                    <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
-                    </svg>
-                </div>
-                <div class="ml-4">
-                    <p class="text-sm font-medium text-gray-600">Total mouvements</p>
-                    <p class="text-2xl font-bold text-gray-900">{{ number_format($stats['total_mouvements']) }}</p>
-                </div>
-            </div>
-        </div>
-
-        <div class="bg-white rounded-lg shadow-md p-6">
-            <div class="flex items-center">
-                <div class="p-3 bg-green-100 rounded-lg">
-                    <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 11l5-5m0 0l5 5m-5-5v12"></path>
-                    </svg>
-                </div>
-                <div class="ml-4">
-                    <p class="text-sm font-medium text-gray-600">Entrées</p>
-                    <p class="text-2xl font-bold text-green-600">{{ number_format($stats['entrees']) }}</p>
-                    <p class="text-xs text-gray-500">{{ number_format($stats['valeur_entrees'], 2) }} €</p>
-                </div>
-            </div>
-        </div>
-
-        <div class="bg-white rounded-lg shadow-md p-6">
-            <div class="flex items-center">
-                <div class="p-3 bg-red-100 rounded-lg">
-                    <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 13l-5 5m0 0l-5-5m5 5V6"></path>
-                    </svg>
-                </div>
-                <div class="ml-4">
-                    <p class="text-sm font-medium text-gray-600">Sorties</p>
-                    <p class="text-2xl font-bold text-red-600">{{ number_format($stats['sorties']) }}</p>
-                    <p class="text-xs text-gray-500">{{ number_format($stats['valeur_sorties'], 2) }} €</p>
-                </div>
-            </div>
-        </div>
-
-        <div class="bg-white rounded-lg shadow-md p-6">
-            <div class="flex items-center">
-                <div class="p-3 bg-blue-100 rounded-lg">
-                    <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                    </svg>
-                </div>
-                <div class="ml-4">
-                    <p class="text-sm font-medium text-gray-600">Aujourd'hui</p>
-                    <p class="text-2xl font-bold text-blue-600">{{ number_format($stats['mouvements_aujourd_hui']) }}</p>
-                    <p class="text-xs text-gray-500">{{ number_format($stats['produits_distinct']) }} produit(s)</p>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Filtres et recherche -->
-    <div class="bg-white rounded-lg shadow-md p-6 mb-6">
-        <form method="GET" class="grid grid-cols-1 md:grid-cols-5 gap-4">
-            <div>
-                <label for="search" class="block text-sm font-medium text-gray-700 mb-1">Recherche</label>
-                <input type="text"
-                       id="search"
-                       name="search"
-                       value="{{ request('search') }}"
-                       placeholder="Produit, lot, référence..."
-                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500">
-            </div>
-
-            <div>
-                <label for="type_mouvement" class="block text-sm font-medium text-gray-700 mb-1">Type</label>
-                <select id="type_mouvement"
-                        name="type_mouvement"
-                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500">
-                    <option value="">Tous les types</option>
-                    @foreach($typesMovement as $type)
-                        <option value="{{ $type }}" {{ request('type_mouvement') == $type ? 'selected' : '' }}>
-                            {{ ucfirst($type) }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div>
-                <label for="produit_id" class="block text-sm font-medium text-gray-700 mb-1">Produit</label>
-                <select id="produit_id"
-                        name="produit_id"
-                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500">
-                    <option value="">Tous les produits</option>
-                    @foreach($produits as $produit)
-                        <option value="{{ $produit->id }}" {{ request('produit_id') == $produit->id ? 'selected' : '' }}>
-                            {{ $produit->nom }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2">
-                <div>
-                    <label for="date_debut" class="block text-sm font-medium text-gray-700 mb-1">Du</label>
-                    <input type="date"
-                           id="date_debut"
-                           name="date_debut"
-                           value="{{ request('date_debut') }}"
-                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500">
-                </div>
-                <div>
-                    <label for="date_fin" class="block text-sm font-medium text-gray-700 mb-1">Au</label>
-                    <input type="date"
-                           id="date_fin"
-                           name="date_fin"
-                           value="{{ request('date_fin') }}"
-                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500">
-                </div>
-            </div>
-
-            <div class="flex items-end space-x-2">
-                <button type="submit"
-                        class="flex-1 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-medium transition-colors">
-                    Filtrer
-                </button>
-                <a href="{{ route('mouvements.index') }}"
-                   class="px-4 py-2 bg-gray-300 hover:bg-gray-400 text-gray-700 rounded-lg font-medium transition-colors">
-                    Reset
-                </a>
-            </div>
-        </form>
-    </div>
-
-    <!-- Liste des mouvements -->
-    <div class="bg-white rounded-lg shadow-md overflow-hidden">
-        @if($mouvements->count() > 0)
-            <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-gray-200">
-                    <thead class="bg-gray-50">
-                        <tr>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                Date/Heure
-                            </th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                Produit/Lot
-                            </th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                Type
-                            </th>
-                            <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                Quantité
-                            </th>
-                            <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                Valeur
-                            </th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                Référence
-                            </th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                Utilisateur
-                            </th>
-                            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                Actions
-                            </th>
-                        </tr>
-                    </thead>
-                    <tbody class="bg-white divide-y divide-gray-200">
-                        @foreach($mouvements as $mouvement)
-                            <tr class="hover:bg-gray-50">
-                                <td class="px-6 py-4 whitespace-nowrap">
-                                    <div class="text-sm font-medium text-gray-900">
-                                        {{ $mouvement->date_mouvement->format('d/m/Y') }}
-                                    </div>
-                                    <div class="text-sm text-gray-500">
-                                        {{ $mouvement->date_mouvement->format('H:i:s') }}
-                                    </div>
-                                </td>
-
-                                <td class="px-6 py-4">
-                                    <div class="text-sm font-medium text-gray-900">
-                                        {{ $mouvement->lot->produit->nom ?? 'N/A' }}
-                                    </div>
-                                    <div class="text-sm text-gray-500">
-                                        Lot: {{ $mouvement->lot->numero_lot ?? 'N/A' }}
-                                    </div>
-                                    @if($mouvement->lot->produit->code_produit)
-                                        <div class="text-xs text-gray-400">
-                                            {{ $mouvement->lot->produit->code_produit }}
-                                        </div>
-                                    @endif
-                                </td>
-
-                                <td class="px-6 py-4 whitespace-nowrap">
-                                    @php
-                                        $typeColors = [
-                                            'entree' => 'bg-green-100 text-green-800',
-                                            'sortie' => 'bg-red-100 text-red-800',
-                                            'ajustement' => 'bg-blue-100 text-blue-800',
-                                            'peremption' => 'bg-orange-100 text-orange-800',
-                                            'retour' => 'bg-purple-100 text-purple-800',
-                                        ];
-                                        $colorClass = $typeColors[$mouvement->type_mouvement] ?? 'bg-gray-100 text-gray-800';
-                                    @endphp
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {{ $colorClass }}">
-                                        {{ ucfirst($mouvement->type_mouvement) }}
-                                    </span>
-                                </td>
-
-                                <td class="px-6 py-4 whitespace-nowrap text-center">
-                                    <div class="text-sm font-medium {{ $mouvement->quantite > 0 ? 'text-green-600' : 'text-red-600' }}">
-                                        {{ $mouvement->quantite > 0 ? '+' : '' }}{{ $mouvement->quantite }}
-                                    </div>
-                                </td>
-
-                                <td class="px-6 py-4 whitespace-nowrap text-center">
-                                    @if($mouvement->prix_unitaire)
-                                        <div class="text-sm text-gray-900">
-                                            {{ number_format($mouvement->valeur_totale, 2) }} €
-                                        </div>
-                                        <div class="text-xs text-gray-500">
-                                            {{ number_format($mouvement->prix_unitaire, 2) }} €/u
-                                        </div>
-                                    @else
-                                        <span class="text-gray-400">-</span>
-                                    @endif
-                                </td>
-
-                                <td class="px-6 py-4">
-                                    @if($mouvement->reference_document)
-                                        <div class="text-sm text-gray-900">{{ $mouvement->reference_document }}</div>
-                                    @endif
-                                    @if($mouvement->motif)
-                                        <div class="text-xs text-gray-500">{{ $mouvement->motif }}</div>
-                                    @endif
-                                </td>
-
-                                <td class="px-6 py-4 whitespace-nowrap">
-                                    <div class="text-sm text-gray-900">{{ $mouvement->user->name ?? 'Système' }}</div>
-                                </td>
-
-                                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                    <a href="{{ route('mouvements.show', $mouvement) }}"
-                                       class="text-purple-600 hover:text-purple-900 mr-3">
-                                        Voir
+    <!-- Content Header -->
+    <div class="container-xxl flex-grow-1 container-p-y">
+        <div class="row">
+            <div class="col-lg-12 mb-4 order-0">
+                <div class="card">
+                    <div class="d-flex align-items-end row">
+                        <div class="col-sm-7">
+                            <div class="card-body">
+                                <h5 class="card-title text-primary">📋 Historique des Mouvements</h5>
+                                <p class="mb-4">Traçabilité complète de tous les mouvements de stock avec analyse détaillée des opérations.</p>
+                                <div class="d-flex gap-2">
+                                    <a href="{{ route('stock.vue-ensemble') }}" class="btn btn-outline-primary">
+                                        <i class="bx bx-chart me-2"></i>Vue d'ensemble
                                     </a>
-                                    <a href="{{ route('mouvements.par-lot', $mouvement->lot) }}"
-                                       class="text-blue-600 hover:text-blue-900">
-                                        Lot
+                                    <a href="{{ route('mouvements.export', request()->query()) }}" class="btn btn-success">
+                                        <i class="bx bx-download me-2"></i>Exporter CSV
                                     </a>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-5 text-center text-sm-left">
+                            <div class="card-body pb-0 px-0 px-md-4">
+                                <img src="{{ asset('assets/sneat/img/illustrations/man-with-laptop-light.png') }}" height="140" alt="Mouvements stock" data-app-dark-img="illustrations/man-with-laptop-dark.png" data-app-light-img="illustrations/man-with-laptop-light.png">
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
+        </div>
 
-            <!-- Pagination -->
-            <div class="px-6 py-4 border-t border-gray-200">
-                {{ $mouvements->links() }}
-            </div>
-        @else
-            <div class="text-center py-12">
-                <svg class="w-12 h-12 mx-auto text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
-                </svg>
-                <h3 class="text-lg font-medium text-gray-900 mb-2">Aucun mouvement trouvé</h3>
-                <p class="text-gray-500 mb-6">Aucun mouvement ne correspond aux critères de recherche.</p>
-                <a href="{{ route('mouvements.index') }}"
-                   class="inline-flex items-center px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-medium transition-colors">
-                    Voir tous les mouvements
-                </a>
+        <!-- Messages Flash -->
+        @if(session('success'))
+            <div class="alert alert-success alert-dismissible" role="alert">
+                <i class="bx bx-check-circle me-2"></i>
+                {{ session('success') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
         @endif
+
+        <!-- Statistiques rapides -->
+        <div class="row mb-4">
+            <div class="col-lg-3 col-md-6 col-12 mb-4">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="card-title d-flex align-items-start justify-content-between">
+                            <div class="avatar flex-shrink-0">
+                                <i class="bx bx-receipt rounded bg-primary text-white p-2"></i>
+                            </div>
+                        </div>
+                        <span class="fw-semibold d-block mb-1">Total Mouvements</span>
+                        <h3 class="card-title mb-2">{{ number_format($stats['total_mouvements']) }}</h3>
+                        <small class="text-success fw-semibold">
+                            <i class="bx bx-trending-up"></i> Période complète
+                        </small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 col-12 mb-4">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="card-title d-flex align-items-start justify-content-between">
+                            <div class="avatar flex-shrink-0">
+                                <i class="bx bx-trending-up rounded bg-success text-white p-2"></i>
+                            </div>
+                        </div>
+                        <span class="fw-semibold d-block mb-1">Entrées</span>
+                        <h3 class="card-title mb-2 text-success">{{ number_format($stats['entrees']) }}</h3>
+                        <small class="text-success fw-semibold">
+                            <i class="bx bx-up-arrow-alt"></i> {{ number_format($stats['valeur_entrees'], 2, ',', ' ') }} €
+                        </small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 col-12 mb-4">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="card-title d-flex align-items-start justify-content-between">
+                            <div class="avatar flex-shrink-0">
+                                <i class="bx bx-trending-down rounded bg-warning text-white p-2"></i>
+                            </div>
+                        </div>
+                        <span class="fw-semibold d-block mb-1">Sorties</span>
+                        <h3 class="card-title mb-2 text-warning">{{ number_format($stats['sorties']) }}</h3>
+                        <small class="text-warning fw-semibold">
+                            <i class="bx bx-down-arrow-alt"></i> {{ number_format($stats['valeur_sorties'], 2, ',', ' ') }} €
+                        </small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 col-12 mb-4">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="card-title d-flex align-items-start justify-content-between">
+                            <div class="avatar flex-shrink-0">
+                                <i class="bx bx-calendar rounded bg-info text-white p-2"></i>
+                            </div>
+                        </div>
+                        <span class="fw-semibold d-block mb-1">Aujourd'hui</span>
+                        <h3 class="card-title mb-2 text-info">{{ number_format($stats['mouvements_aujourd_hui']) }}</h3>
+                        <small class="text-info fw-semibold">
+                            <i class="bx bx-time"></i> {{ number_format($stats['produits_distinct']) }} produits
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filtres et recherche -->
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="bx bx-filter me-2"></i>Filtres et Recherche
+                </h5>
+                <button class="btn btn-outline-secondary btn-sm" onclick="resetFilters()">
+                    <i class="bx bx-reset me-1"></i>Réinitialiser
+                </button>
+            </div>
+            <div class="card-body">
+                <form method="GET" action="{{ route('mouvements.index') }}" id="filterForm">
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Recherche</label>
+                            <input type="text" name="search" class="form-control" placeholder="Produit, lot, référence..." value="{{ request('search') }}">
+                        </div>
+                        <div class="col-md-2 mb-3">
+                            <label class="form-label">Type Mouvement</label>
+                            <select name="type_mouvement" class="form-select">
+                                <option value="">Tous les types</option>
+                                @foreach($typesMovement as $type)
+                                    <option value="{{ $type }}" {{ request('type_mouvement') == $type ? 'selected' : '' }}>
+                                        {{ ucfirst($type) }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Produit</label>
+                            <select name="produit_id" class="form-select">
+                                <option value="">Tous les produits</option>
+                                @foreach($produits as $produit)
+                                    <option value="{{ $produit->id }}" {{ request('produit_id') == $produit->id ? 'selected' : '' }}>
+                                        {{ $produit->nom }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-md-2 mb-3">
+                            <label class="form-label">Date début</label>
+                            <input type="date" name="date_debut" class="form-control" value="{{ request('date_debut') }}">
+                        </div>
+                        <div class="col-md-2 mb-3">
+                            <label class="form-label">Date fin</label>
+                            <input type="date" name="date_fin" class="form-control" value="{{ request('date_fin') }}">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bx bx-search me-1"></i>Filtrer
+                            </button>
+                            <a href="{{ route('mouvements.export', request()->query()) }}" class="btn btn-success ms-2">
+                                <i class="bx bx-download me-1"></i>Export CSV
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Timeline des mouvements -->
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="bx bx-time me-2"></i>Timeline des Mouvements
+                </h5>
+                <div class="d-flex gap-2">
+                    <div class="btn-group" role="group">
+                        <button type="button" class="btn btn-outline-secondary btn-sm dropdown-toggle" data-bs-toggle="dropdown">
+                            <i class="bx bx-sort me-1"></i>Trier par
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{{ request()->fullUrlWithQuery(['sort' => 'date_desc']) }}">Date ↓</a></li>
+                            <li><a class="dropdown-item" href="{{ request()->fullUrlWithQuery(['sort' => 'date_asc']) }}">Date ↑</a></li>
+                            <li><a class="dropdown-item" href="{{ request()->fullUrlWithQuery(['sort' => 'type']) }}">Type</a></li>
+                            <li><a class="dropdown-item" href="{{ request()->fullUrlWithQuery(['sort' => 'valeur']) }}">Valeur</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-body">
+                @forelse($mouvements as $mouvement)
+                    <div class="timeline-item mb-4 position-relative">
+                        <div class="d-flex">
+                            <!-- Icône timeline -->
+                            <div class="timeline-icon me-3">
+                                @if($mouvement->type_mouvement === 'entree')
+                                    <div class="avatar avatar-sm bg-success">
+                                        <i class="bx bx-trending-up text-white"></i>
+                                    </div>
+                                @elseif($mouvement->type_mouvement === 'sortie')
+                                    <div class="avatar avatar-sm bg-warning">
+                                        <i class="bx bx-trending-down text-white"></i>
+                                    </div>
+                                @elseif($mouvement->type_mouvement === 'ajustement')
+                                    <div class="avatar avatar-sm bg-info">
+                                        <i class="bx bx-edit text-white"></i>
+                                    </div>
+                                @elseif($mouvement->type_mouvement === 'peremption')
+                                    <div class="avatar avatar-sm bg-danger">
+                                        <i class="bx bx-time text-white"></i>
+                                    </div>
+                                @else
+                                    <div class="avatar avatar-sm bg-secondary">
+                                        <i class="bx bx-package text-white"></i>
+                                    </div>
+                                @endif
+                            </div>
+
+                            <!-- Contenu mouvement -->
+                            <div class="timeline-content flex-grow-1">
+                                <div class="card shadow-sm">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-start mb-2">
+                                            <div>
+                                                <h6 class="mb-1">
+                                                    <span class="badge bg-label-{{ $mouvement->type_mouvement === 'entree' ? 'success' : ($mouvement->type_mouvement === 'sortie' ? 'warning' : ($mouvement->type_mouvement === 'peremption' ? 'danger' : 'info')) }} me-2">
+                                                        {{ ucfirst($mouvement->type_mouvement) }}
+                                                    </span>
+                                                    {{ $mouvement->lot->produit->nom ?? 'Produit inconnu' }}
+                                                </h6>
+                                                <p class="text-muted mb-1">
+                                                    <strong>Lot:</strong> {{ $mouvement->lot->numero_lot ?? 'N/A' }} |
+                                                    <strong>Quantité:</strong> {{ number_format($mouvement->quantite) }} |
+                                                    <strong>Valeur:</strong> {{ number_format($mouvement->valeur_totale, 2, ',', ' ') }} €
+                                                </p>
+                                                @if($mouvement->reference_document)
+                                                    <p class="text-muted mb-1">
+                                                        <strong>Référence:</strong> {{ $mouvement->reference_document }}
+                                                    </p>
+                                                @endif
+                                                @if($mouvement->notes)
+                                                    <p class="text-muted mb-1">
+                                                        <strong>Notes:</strong> {{ $mouvement->notes }}
+                                                    </p>
+                                                @endif
+                                            </div>
+                                            <div class="text-end">
+                                                <small class="text-muted d-block">{{ $mouvement->date_mouvement->format('d/m/Y H:i') }}</small>
+                                                @if($mouvement->user)
+                                                    <small class="text-muted d-block">{{ $mouvement->user->name }}</small>
+                                                @endif
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                @if($mouvement->lot->fournisseur)
+                                                    <small class="text-muted">
+                                                        <i class="bx bx-building me-1"></i>{{ $mouvement->lot->fournisseur->nom }}
+                                                    </small>
+                                                @endif
+                                            </div>
+                                            <div class="col-md-6 text-md-end">
+                                                <div class="btn-group" role="group">
+                                                    <a href="{{ route('mouvements.show', $mouvement) }}" class="btn btn-sm btn-outline-info">
+                                                        <i class="bx bx-show me-1"></i>Détails
+                                                    </a>
+                                                    <a href="{{ route('mouvements.par-lot', $mouvement->lot) }}" class="btn btn-sm btn-outline-primary">
+                                                        <i class="bx bx-history me-1"></i>Historique lot
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Ligne de connexion timeline -->
+                        @if(!$loop->last)
+                            <div class="timeline-line position-absolute" style="left: 21px; top: 50px; width: 2px; height: 50px; background-color: #d9dee3;"></div>
+                        @endif
+                    </div>
+                @empty
+                    <div class="text-center py-5">
+                        <div class="d-flex flex-column align-items-center">
+                            <i class="bx bx-time text-muted" style="font-size: 3rem;"></i>
+                            <h5 class="text-muted mt-2">Aucun mouvement trouvé</h5>
+                            <p class="text-muted">Aucun mouvement ne correspond aux critères de recherche.</p>
+                        </div>
+                    </div>
+                @endforelse
+
+                <!-- Pagination -->
+                <div class="row mx-2">
+                    <div class="col-sm-12 col-md-6">
+                        <div class="dataTables_info">
+                            Affichage de {{ $mouvements->firstItem() ?? 0 }} à {{ $mouvements->lastItem() ?? 0 }}
+                            sur {{ $mouvements->total() }} mouvements
+                        </div>
+                    </div>
+                    <div class="col-sm-12 col-md-6">
+                        <div class="dataTables_paginate paging_simple_numbers">
+                            {{ $mouvements->links() }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
-</div>
+
+    @push('scripts')
+    <script>
+        function resetFilters() {
+            window.location.href = '{{ route("mouvements.index") }}';
+        }
+
+        // Auto-submit du formulaire lors des changements de sélection
+        document.querySelectorAll('#filterForm select').forEach(select => {
+            select.addEventListener('change', function() {
+                document.getElementById('filterForm').submit();
+            });
+        });
+
+        // Animation des cartes de statistiques
+        document.addEventListener('DOMContentLoaded', function() {
+            const timelineItems = document.querySelectorAll('.timeline-item');
+            timelineItems.forEach((item, index) => {
+                item.style.opacity = '0';
+                item.style.transform = 'translateX(-20px)';
+                setTimeout(() => {
+                    item.style.transition = 'all 0.5s ease';
+                    item.style.opacity = '1';
+                    item.style.transform = 'translateX(0)';
+                }, index * 100);
+            });
+        });
+    </script>
+    @endpush
+
+    @push('styles')
+    <style>
+        .timeline-item {
+            position: relative;
+        }
+
+        .timeline-icon {
+            position: relative;
+            z-index: 2;
+        }
+
+        .timeline-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .timeline-line {
+            z-index: 0;
+        }
+
+        .card {
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .btn-sm:hover {
+            transform: translateY(-1px);
+        }
+
+        .avatar-sm {
+            width: 2.5rem;
+            height: 2.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .badge {
+            font-size: 0.75rem;
+        }
+
+        .timeline-item:last-child .timeline-line {
+            display: none;
+        }
+
+        /* Animation timeline */
+        .timeline-item {
+            opacity: 0;
+            transform: translateX(-20px);
+            transition: all 0.5s ease;
+        }
+
+        .timeline-item.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    </style>
+    @endpush
 @endsection

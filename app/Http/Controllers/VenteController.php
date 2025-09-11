@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\Produit;
 use App\Models\Lot;
 use App\Models\MouvementStock;
+use App\Models\User;
 use App\Services\VenteService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -18,15 +19,68 @@ class VenteController extends Controller
     /**
      * Affiche la liste des ventes.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $ventes = MouvementStock::with(['lot.produit', 'user'])
+        $query = MouvementStock::with(['lot.produit', 'user'])
             ->where('type_mouvement', 'sortie')
-            ->where('reference_document', 'like', 'VENTE-%')
-            ->latest()
-            ->paginate(15);
+            ->where('reference_document', 'like', 'VENTE-%');
 
-        return view('ventes.index', compact('ventes'));
+        // Filtres
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('reference_document', 'like', "%{$search}%")
+                  ->orWhereHas('lot.produit', function($q2) use ($search) {
+                      $q2->where('nom', 'like', "%{$search}%")
+                         ->orWhere('code_produit', 'like', "%{$search}%");
+                  });
+            });
+        }
+
+        if ($request->filled('date_debut')) {
+            $query->whereDate('date_mouvement', '>=', $request->date_debut);
+        }
+
+        if ($request->filled('date_fin')) {
+            $query->whereDate('date_mouvement', '<=', $request->date_fin);
+        }
+
+        if ($request->filled('montant_min')) {
+            $query->where('valeur_totale', '>=', $request->montant_min);
+        }
+
+        if ($request->filled('user_id')) {
+            $query->where('user_id', $request->user_id);
+        }
+
+        // Tri
+        $sort = $request->get('sort', 'date_desc');
+        switch ($sort) {
+            case 'date_asc':
+                $query->oldest('date_mouvement');
+                break;
+            case 'montant_desc':
+                $query->orderBy('valeur_totale', 'desc');
+                break;
+            case 'montant_asc':
+                $query->orderBy('valeur_totale', 'asc');
+                break;
+            default:
+                $query->latest('date_mouvement');
+        }
+
+        $ventes = $query->paginate(20)->withQueryString();
+
+        // Utilisateurs pour le filtre - obtenir les utilisateurs qui ont fait des ventes
+        $users = User::whereIn('id', function($q) {
+            $q->select('user_id')
+              ->from('mouvements_stock')
+              ->where('type_mouvement', 'sortie')
+              ->where('reference_document', 'like', 'VENTE-%')
+              ->whereNotNull('user_id');
+        })->orderBy('name')->get();
+
+        return view('ventes.index-sneat', compact('ventes', 'users'));
     }
 
     /**
@@ -58,7 +112,7 @@ class VenteController extends Controller
             ->sortBy('nom')
             ->values();
 
-        return view('ventes.create', compact('produits'));
+        return view('ventes.create-sneat', compact('produits'));
     }
 
     /**
@@ -67,6 +121,11 @@ class VenteController extends Controller
      */
     public function store(Request $request)
     {
+        // Détecter si c'est une requête JSON (nouvelle interface) ou formulaire (ancienne)
+        if ($request->isJson() || $request->has('panier')) {
+            return $this->storeJson($request);
+        }
+
         $validated = $this->validerDonneesVente($request);
 
         try {
@@ -89,6 +148,87 @@ class VenteController extends Controller
                 'data' => $validated
             ]);
             return back()->with('error', 'Une erreur est survenue lors de l\'enregistrement : ' . $e->getMessage())->withInput();
+        }
+    }
+
+    /**
+     * Traite une vente depuis l'interface JSON (nouvelle interface caisse)
+     */
+    private function storeJson(Request $request)
+    {
+        $validated = $request->validate([
+            'panier' => 'required|array|min:1',
+            'panier.*.produit.id' => 'required|exists:produits,id',
+            'panier.*.quantite' => 'required|integer|min:1',
+            'total' => 'required|numeric|min:0',
+            'remise' => 'nullable|numeric|min:0',
+            'methode_paiement' => 'required|in:especes,carte,cheque,virement',
+            'montant_recu' => 'nullable|numeric|min:0',
+            'notes' => 'nullable|string|max:500',
+        ]);
+
+        try {
+            $referenceVente = null;
+            $mouvements = [];
+
+            DB::transaction(function () use ($validated, &$referenceVente, &$mouvements) {
+                $referenceVente = $this->genererReferenceVente();
+
+                foreach ($validated['panier'] as $item) {
+                    $produit = Produit::find($item['produit']['id']);
+                    $quantite = $item['quantite'];
+
+                    // Utiliser la logique FEFO pour obtenir les lots
+                    $venteService = new VenteService();
+                    $lotsFefo = $venteService->getLotsFefo($produit->id, $quantite);
+
+                    foreach ($lotsFefo as $lotInfo) {
+                        $lot = Lot::find($lotInfo['lot_id']);
+
+                        // Créer le mouvement de stock
+                        $mouvement = MouvementStock::create([
+                            'lot_id' => $lot->id,
+                            'type_mouvement' => 'sortie',
+                            'quantite' => -$lotInfo['quantite_utilisee'], // Négatif pour une sortie
+                            'prix_unitaire' => $produit->prix_vente,
+                            'valeur_totale' => $lotInfo['quantite_utilisee'] * $produit->prix_vente,
+                            'date_mouvement' => now(),
+                            'reference_document' => $referenceVente,
+                            'motif' => 'Vente - ' . $validated['methode_paiement'],
+                            'notes' => $validated['notes'],
+                            'user_id' => Auth::id(),
+                        ]);
+
+                        // Mettre à jour le stock du lot
+                        $lot->decrement('quantite_actuelle', $lotInfo['quantite_utilisee']);
+
+                        $mouvements[] = $mouvement;
+                    }
+                }
+            });
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Vente enregistrée avec succès',
+                'vente' => [
+                    'reference' => $referenceVente,
+                    'total' => $validated['total'],
+                    'methode_paiement' => $validated['methode_paiement'],
+                    'items' => count($validated['panier']),
+                    'mouvements' => count($mouvements),
+                ]
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error('Erreur lors de la vente JSON: ' . $e->getMessage(), [
+                'user_id' => Auth::id(),
+                'data' => $validated
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Erreur lors de l\'enregistrement de la vente: ' . $e->getMessage()
+            ], 500);
         }
     }
 
@@ -122,7 +262,7 @@ class VenteController extends Controller
 
         // Vérifications préalables
         $this->verifierStockDisponible($produit, $quantiteDemandee);
-        
+
         // Application de la logique FEFO
         $lots = $this->obtenirLotsFefoValides($produit);
         $quantiteRestanteAVendre = $quantiteDemandee;
@@ -131,13 +271,13 @@ class VenteController extends Controller
             if ($quantiteRestanteAVendre <= 0) break;
 
             $quantiteAPrendre = min($lot->quantite_actuelle, $quantiteRestanteAVendre);
-            
+
             // Mise à jour du stock du lot
             $this->mettreAJourStockLot($lot, $quantiteAPrendre);
-            
+
             // Enregistrement du mouvement
             $this->enregistrerMouvementVente($lot, $quantiteAPrendre, (float) $produit->prix_vente, $referenceVente);
-            
+
             $quantiteRestanteAVendre -= $quantiteAPrendre;
         }
 
@@ -176,7 +316,7 @@ class VenteController extends Controller
     private function verifierStockDisponible(Produit $produit, int $quantiteDemandee): void
     {
         $stockDisponible = $produit->lots->sum('quantite_actuelle');
-        
+
         if ($stockDisponible < $quantiteDemandee) {
             throw ValidationException::withMessages([
                 'stock' => "Stock insuffisant pour {$produit->nom}. Disponible: {$stockDisponible}, Demandé: {$quantiteDemandee}"
@@ -190,8 +330,8 @@ class VenteController extends Controller
     private function obtenirLotsFefoValides(Produit $produit): \Illuminate\Database\Eloquent\Collection
     {
         return $produit->lots->filter(function($lot) {
-            return $lot->quantite_actuelle > 0 && 
-                   $lot->statut === 'valide' && 
+            return $lot->quantite_actuelle > 0 &&
+                   $lot->statut === 'valide' &&
                    $lot->date_peremption > now();
         });
     }
@@ -202,11 +342,11 @@ class VenteController extends Controller
     private function mettreAJourStockLot(Lot $lot, int $quantiteAPrendre): void
     {
         $nouveauStock = $lot->quantite_actuelle - $quantiteAPrendre;
-        
+
         if ($nouveauStock < 0) {
             throw new \Exception("Erreur de calcul: stock négatif pour le lot {$lot->numero_lot}");
         }
-        
+
         $lot->update(['quantite_actuelle' => $nouveauStock]);
     }
 
@@ -272,5 +412,90 @@ class VenteController extends Controller
             'lots_fefo' => $lotsFefo
         ]);
     }
-    //
+
+    /**
+     * Affiche l'interface de caisse moderne (Sneat)
+     */
+    public function caisse()
+    {
+        return view('ventes.create-sneat');
+    }
+
+    /**
+     * API - Recherche de produits pour l'interface de vente
+     */
+    public function searchProduits(Request $request)
+    {
+        $query = $request->input('q', '');
+
+        if (strlen($query) < 2) {
+            return response()->json([]);
+        }
+
+        $produits = Produit::with(['lots' => function($q) {
+                $q->where('statut', 'valide')
+                  ->where('quantite_actuelle', '>', 0);
+            }])
+            ->actif()
+            ->where(function($q) use ($query) {
+                $q->where('nom', 'like', "%{$query}%")
+                  ->orWhere('code_produit', 'like', "%{$query}%");
+            })
+            ->get()
+            ->filter(function ($produit) {
+                return $produit->stock_total > 0;
+            })
+            ->map(function ($produit) {
+                return [
+                    'id' => $produit->id,
+                    'nom' => $produit->nom,
+                    'code_produit' => $produit->code_produit,
+                    'prix_vente' => $produit->prix_vente,
+                    'unite_mesure' => $produit->unite_mesure ?? 'unité',
+                    'stock_total' => $produit->stock_total,
+                    'seuil_minimum' => $produit->seuil_minimum,
+                ];
+            })
+            ->take(10) // Limiter à 10 résultats
+            ->values();
+
+        return response()->json($produits);
+    }
+
+    /**
+     * API - Obtient les produits les plus vendus récemment
+     */
+    public function getProduitsRecents()
+    {
+        // Obtenir les produits les plus vendus des 30 derniers jours
+        $produitsRecents = MouvementStock::with(['lot.produit'])
+            ->where('type_mouvement', 'sortie')
+            ->where('reference_document', 'like', 'VENTE-%')
+            ->where('created_at', '>=', now()->subDays(30))
+            ->get()
+            ->groupBy('lot.produit.id')
+            ->map(function($mouvements) {
+                $produit = $mouvements->first()->lot->produit;
+                $quantiteVendue = $mouvements->sum('quantite');
+
+                return [
+                    'id' => $produit->id,
+                    'nom' => $produit->nom,
+                    'code_produit' => $produit->code_produit,
+                    'prix_vente' => $produit->prix_vente,
+                    'unite_mesure' => $produit->unite_mesure ?? 'unité',
+                    'stock_total' => $produit->stock_total,
+                    'seuil_minimum' => $produit->seuil_minimum,
+                    'quantite_vendue' => $quantiteVendue,
+                ];
+            })
+            ->filter(function($produit) {
+                return $produit['stock_total'] > 0; // Seulement les produits en stock
+            })
+            ->sortByDesc('quantite_vendue')
+            ->take(6) // Les 6 plus vendus
+            ->values();
+
+        return response()->json($produitsRecents);
+    }
 }

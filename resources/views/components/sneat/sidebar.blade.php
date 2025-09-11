@@ -86,15 +86,20 @@
         </li>
 
         <!-- Gestion du stock -->
-        <li class="menu-item {{ request()->is('mouvements*') || request()->is('receptions*') ? 'active open' : '' }}">
+        <li class="menu-item {{ request()->is('mouvements*') || request()->is('stock*') || request()->is('receptions*') ? 'active open' : '' }}">
             <a href="javascript:void(0);" class="menu-link menu-toggle">
                 <i class="menu-icon tf-icons bx bx-package"></i>
                 <div data-i18n="Account Settings">Gestion du stock</div>
             </a>
             <ul class="menu-sub">
+                <li class="menu-item {{ request()->routeIs('stock.vue-ensemble') ? 'active' : '' }}">
+                    <a href="{{ route('stock.vue-ensemble') }}" class="menu-link">
+                        <div data-i18n="Notifications">Vue d'ensemble</div>
+                    </a>
+                </li>
                 <li class="menu-item {{ request()->routeIs('mouvements.index') ? 'active' : '' }}">
                     <a href="{{ route('mouvements.index') }}" class="menu-link">
-                        <div data-i18n="Notifications">Mouvements</div>
+                        <div data-i18n="Notifications">Historique</div>
                     </a>
                 </li>
                 <li class="menu-item {{ request()->routeIs('receptions.index') ? 'active' : '' }}">
@@ -121,6 +126,11 @@
                 <div data-i18n="Authentications">Ventes</div>
             </a>
             <ul class="menu-sub">
+                <li class="menu-item {{ request()->routeIs('ventes.caisse') ? 'active' : '' }}">
+                    <a href="{{ route('ventes.caisse') }}" class="menu-link">
+                        <div data-i18n="Basic">💰 Interface Caisse</div>
+                    </a>
+                </li>
                 <li class="menu-item {{ request()->routeIs('ventes.create') ? 'active' : '' }}">
                     <a href="{{ route('ventes.create') }}" class="menu-link">
                         <div data-i18n="Basic">Nouvelle vente</div>
